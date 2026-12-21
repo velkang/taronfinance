@@ -1,6 +1,6 @@
 import type { ScenariosResponse, StatusResponse } from "../api";
 import { shortAddr } from "../api";
-import { IconCheck, IconChevron, IconExternal } from "./Icons";
+import { ContractLink, ExtLink, Panel, Stamp } from "./ui";
 
 interface Panel1Props {
   status: StatusResponse;
@@ -8,94 +8,60 @@ interface Panel1Props {
   expanded?: boolean;
 }
 
-export function Panel1Baseline({ status, scenarios, expanded = false }: Panel1Props) {
-  const usdc = status.assets.find((a) => a.key === "circleUsdc");
-  const att = usdc?.attestation;
-  const sc1 = scenarios?.scenarios.find((s) => s.id === "scenario-1");
+export function PriorStorageCaveat() {
+  return (
+    <p className="caveat">
+      <strong>Prior-storage caveat (soroban-sdk v30.1.0 <code>address.rs:334-354</code>):</strong>{" "}
+      <code>Address::executable()</code> checks bytecode only right before invocation and does
+      NOT guarantee storage written before an upgrade.
+    </p>
+  );
+}
+
+export function Panel1Baseline({ status, scenarios, expanded = true }: Panel1Props) {
+  const att = status.assets.find((a) => a.key === "circleUsdc")?.attestation;
+  const proofTx = scenarios?.scenarios.find((s) => s.id === "scenario-1")?.txHashes[0];
+  const checks = att?.checks ?? [];
 
   return (
-    <div id="panel-1" style={{ marginTop: 32 }}>
-      <div className="proof-block-head" style={{ marginBottom: 14 }}>
-        <div>
-          <h3 className="proof-block-title">Circle Testnet USDC SAC — 6-Probe Baseline</h3>
-          <p className="proof-block-desc">
-            Native <code>Executable::{att?.executableKind ?? "StellarAsset"}</code> contract{" "}
-            <a
-              href={`https://stellar.expert/explorer/testnet/contract/${status.contracts.circleUsdcSac}`}
-              target="_blank"
-              rel="noreferrer"
-              className="ext-link mono"
-            >
-              {shortAddr(status.contracts.circleUsdcSac, 6, 4)} <IconExternal size={11} />
-            </a>
-            {sc1?.txHashes[0] && (
-              <>
-                {" · Proof tx "}
-                <a
-                  href={sc1.txHashes[0].url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="ext-link mono"
-                >
-                  {shortAddr(sc1.txHashes[0].hash, 8, 5)} <IconExternal size={11} />
-                </a>
-              </>
-            )}
-          </p>
-        </div>
-        <span className={`badge ${att?.passed ? "badge-pass" : "badge-fail"}`}>
-          <IconCheck size={12} /> {att?.passed ? "6/6 #8 PASS" : "FAILED"}
-        </span>
-      </div>
+    <Panel
+      id="panel-1"
+      index="01"
+      kicker="Baseline · Gate 1"
+      title="Circle Testnet USDC SAC — 6-probe baseline"
+      aside={<Stamp tone={att?.passed ? "pass" : "fail"}>{att?.passed ? "6/6 #8 PASS" : "FAILED"}</Stamp>}
+    >
+      <dl className="meta-row">
+        <div><dt>Executable</dt><dd className="mono">Executable::{att?.executableKind ?? "StellarAsset"}</dd></div>
+        <div><dt>Contract</dt><dd><ContractLink id={status.contracts.circleUsdcSac} /></dd></div>
+        {proofTx && (
+          <div><dt>Proof tx</dt><dd><ExtLink href={proofTx.url} mono>{shortAddr(proofTx.hash, 8, 5)}</ExtLink></dd></div>
+        )}
+      </dl>
 
-      <details className="disclosure" open={expanded}>
-        <summary>
-          <IconChevron size={15} className="chev" />
-          <span>Inspect all {att?.checks.length ?? 6} Gate 1 probe results</span>
-        </summary>
-        <div className="disclosure-body">
-          <div
-            className="table-wrapper"
-            tabIndex={0}
-            role="region"
-            aria-labelledby="probe-table-caption"
-          >
-            <table className="data-table probe-table">
-              <caption id="probe-table-caption" className="sr-only">
-                Circle testnet USDC SAC negative-amount probe results
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Function</th>
-                  <th scope="col">Test Amount</th>
-                  <th scope="col">Observed Error</th>
-                  <th scope="col">Status</th>
+      <details key={expanded ? "open" : "closed"} className="disclosure" open={expanded}>
+        <summary>Probe matrix · {checks.length || 6} checks · transfer / transfer_from / approve × −1 / i128::MIN</summary>
+        <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="probe-caption">
+          <table className="grid-table">
+            <caption id="probe-caption" className="sr-only">Circle testnet USDC SAC negative-amount probe results</caption>
+            <thead>
+              <tr><th scope="col">Function</th><th scope="col">Amount</th><th scope="col">Observed</th><th scope="col">Status</th></tr>
+            </thead>
+            <tbody>
+              {checks.map((c, idx) => (
+                <tr key={`${c.fnName}-${c.testAmount}-${idx}`}>
+                  <th scope="row" className="mono" data-label="Function">{c.fnName}</th>
+                  <td className="mono" data-label="Amount">{c.testAmount === "-1" ? "-1" : "i128::MIN"}</td>
+                  <td className="mono" data-label="Observed">#{c.observedErrCode}</td>
+                  <td data-label="Status"><Stamp tone={c.status === "Passed" ? "pass" : "fail"}>{c.status}</Stamp></td>
                 </tr>
-              </thead>
-              <tbody>
-                {(att?.checks ?? []).map((c, idx) => (
-                  <tr key={`${c.fnName}-${c.testAmount}-${idx}`}>
-                    <th scope="row" className="mono">{c.fnName}</th>
-                    <td className="mono">{c.testAmount === "-1" ? "-1" : "i128::MIN"}</td>
-                    <td className="mono">#{c.observedErrCode}</td>
-                    <td>
-                      <span className={`badge ${c.status === "Passed" ? "badge-pass" : "badge-fail"}`}>
-                        {c.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </div>
       </details>
 
-      <div className="note">
-        <strong>Prior-storage caveat (<code>soroban-sdk v30.1.0 address.rs:334-354</code>):</strong>{" "}
-        <code>Address::executable()</code> checks bytecode only right before invocation and does
-        NOT guarantee storage written before an upgrade.
-      </div>
-    </div>
+      <PriorStorageCaveat />
+    </Panel>
   );
 }

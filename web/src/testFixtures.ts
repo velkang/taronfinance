@@ -1,0 +1,86 @@
+import type { OrderBookResponse, StatusResponse } from "./api";
+
+export const mockStatus: StatusResponse = {
+  network: "testnet",
+  rpcUrl: "https://soroban-testnet.stellar.org",
+  ledgerSeq: 6333689,
+  closeTime: "1797692100",
+  fetchedAt: "2026-12-19T14:54:00Z",
+  cronStatus: "awaiting_secret",
+  contracts: {
+    taronGuard: "CCDKX5SMGN347IMAH3AZJ3GNWKRDGPM72XS462HE5ZK62SBCXE4RNXHS",
+    demoLender: "CBHGAHEES4SEMFHGNAWPY4UYGCQ552DVOROMOEJ7K2M5HNXZ2UBSDDYB",
+    yusdcFixture: "CAVJIJZOZ6BKFXUS5D6KZ4L26VG7DQFAR3ZLSZ4NUWKPKPO6WLOOY3RQ",
+    authFirstFixture: "CDCKX7BSNQRZTEOBTLLFXK3S3DSSJYK5PTG7DGF5JZB2XY4YTOYEVLMC",
+    mockPool: "CAE3BC4LDR7VABQAGDXWK23AOLALSTGZQAGEIQTHQ3CZB5LCNHU4DOLR",
+    circleUsdcSac: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    nativeXlmSac: "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    reflectorCexDex: "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63",
+  },
+  wasmHashes: {
+    yusdcBad: "f89721349a06c9c055c776dfad6bd18d292156341e21952107cff18fd45500b4",
+    yusdcPatched: "676de87abed5db988a6d52f3c5e89968b7aeb342a2bc1cff43c91359028e88ae",
+    yusdcV2: "b987f769221871bfea393a4b95e8cb8d615ca139de322873e84150c3ef7e76bc",
+  },
+  globalConfig: {
+    admin: "GDQS7AWVREHLYYQIFCVKR7C37DW7EHOCB3EWNQXC5XLWSAETOKPOEHXG",
+    pendingAdmin: null,
+    paused: false,
+    quorumK: 2,
+    keepers: ["GKEEP1", "GKEEP2", "GKEEP3"],
+    maxFutureSkewS: "15",
+  },
+  reflector: {
+    xlm: { price: "11941500000000", timestamp: "1797692090" },
+    usdc: { price: "99990400000000", timestamp: "1797692090" },
+  },
+  assets: [
+    {
+      key: "circleUsdc",
+      label: "Circle Testnet USDC SAC",
+      token: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      assertAttestedOk: true,
+      attestation: {
+        executableKind: "StellarAsset",
+        wasmHashHex: null,
+        passed: true,
+        overallStatus: "Passed",
+        attestedTs: "1797690845",
+        checks: [
+          { fnName: "transfer", testAmount: "-1", status: "Passed", observedErrCode: 8 },
+        ],
+      },
+      snapshots: [],
+    },
+    {
+      key: "authFirstFixture",
+      label: "Auth-First Fixture",
+      token: "CDCKX7BSNQRZTEOBTLLFXK3S3DSSJYK5PTG7DGF5JZB2XY4YTOYEVLMC",
+      assertAttestedOk: false,
+      assertAttestedErrorCode: 14,
+      assertAttestedErrorName: "ProbeInconclusive",
+      attestation: null,
+      snapshots: [],
+    },
+  ],
+  explorerBase: "https://stellar.expert/explorer/testnet/tx",
+};
+
+export const mockBook: OrderBookResponse = {
+  fetchedAt: "2026-12-19T14:54:00Z",
+  valid: true,
+  crossed: false,
+  bandBps: 200,
+  spreadBps: 952,
+  bestBid1e14: "10800000000000",
+  bestAsk1e14: "11880000000000",
+  mid1e14: "11340000000000",
+  bidDepthQuote: "0",
+  askDepthQuote: "0",
+  filteredDustLevels: 1,
+  includedBidLevels: 0,
+  includedAskLevels: 0,
+  bids: [],
+  asks: [],
+  off_chain_keeper_input: true,
+};

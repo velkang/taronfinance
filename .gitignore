@@ -16,3 +16,5 @@ docs
 artifacts
 evidence/workerd_signing_spike.md
 PRODUCT.md
+.claude
+DESIGN.md

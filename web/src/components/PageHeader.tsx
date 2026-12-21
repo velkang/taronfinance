@@ -1,19 +1,21 @@
+import type { ReactNode } from "react";
+
 interface PageHeaderProps {
+  crumb: string;
   title: string;
-  lead: string;
-  badge?: string;
+  lead: ReactNode;
+  badge?: ReactNode;
 }
 
-export function PageHeader({ title, lead, badge }: PageHeaderProps) {
+export function PageHeader({ crumb, title, lead, badge }: PageHeaderProps) {
   return (
-    <section className="page-header-band">
-      <div className="container page-header-inner">
-        <div>
-          <h1 className="page-header-title">{title}</h1>
-          <p className="page-header-lead">{lead}</p>
-        </div>
-        {badge && <span className="badge badge-dark-pass">{badge}</span>}
+    <div className="page-head">
+      <div className="crumb mono">TARONFI / {crumb}</div>
+      <div className="page-head-row">
+        <h1 className="page-title">{title}</h1>
+        {badge}
       </div>
-    </section>
+      <p className="page-lead">{lead}</p>
+    </div>
   );
 }

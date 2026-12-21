@@ -146,8 +146,9 @@ export function fmtScaled(raw: string | undefined, decimals: number, maxFrac = 6
     const abs = neg ? -val : val;
     const factor = 10n ** BigInt(decimals);
     const whole = abs / factor;
+    const wholeFmt = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     const frac = (abs % factor).toString().padStart(decimals, "0").slice(0, maxFrac);
-    return `${neg ? "-" : ""}${whole.toString()}.${frac}`;
+    return `${neg ? "-" : ""}${wholeFmt}.${frac}`;
   } catch {
     return raw;
   }

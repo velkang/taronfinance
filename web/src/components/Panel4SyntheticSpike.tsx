@@ -1,111 +1,83 @@
+import type { ReactNode } from "react";
 import type { ScenariosResponse, StatusResponse } from "../api";
-import { IconAlert, IconCheck, IconExternal, IconLock, IconX } from "./Icons";
+import type { Tone } from "../gates";
+import { ExtLink, Panel, Stamp } from "./ui";
 
 interface Panel4Props {
   status: StatusResponse;
   scenarios: ScenariosResponse | null;
 }
 
+export const SYNTHETIC_BADGE = "SYNTHETIC REPLAY of R-XLM-001 (USTRY/USDC) scaled to testnet";
+
+interface Phase {
+  name: string;
+  tone: Tone;
+  code: string;
+  body: ReactNode;
+  foot: ReactNode;
+}
+
 export function Panel4SyntheticSpike({ status, scenarios }: Panel4Props) {
-  const sc4 = scenarios?.scenarios.find((s) => s.id === "scenario-4");
+  const txs = scenarios?.scenarios.find((s) => s.id === "scenario-4")?.txHashes ?? [];
   const yusdc = status.assets.find((a) => a.key === "yusdcFixture");
-  const k1 = sc4?.txHashes.find((t) => t.label.toLowerCase().includes("keeper 1"));
-  const k2 = sc4?.txHashes.find((t) => t.label.toLowerCase().includes("keeper 2"));
-  const fund = sc4?.txHashes.find((t) => t.label.toLowerCase().includes("funded"));
+  const tx = (needle: string) => txs.find((t) => t.label.toLowerCase().includes(needle));
+  const k1 = tx("keeper 1");
+  const k2 = tx("keeper 2");
+  const fund = tx("funded");
+  const staleCode = yusdc?.checkBorrowOk ? "FRESH" : `#${yusdc?.checkBorrowErrorCode ?? 9}`;
+  const staleName = yusdc?.checkBorrowOk ? "currently open" : yusdc?.checkBorrowErrorName ?? "SdexSnapshotStale";
+
+  const phases: Phase[] = [
+    {
+      name: "Healthy quorum",
+      tone: "pass",
+      code: "APPROVED",
+      body: <>2-of-3 keepers align with Reflector and meet the depth floor. <code>DemoLender.borrow</code> executes atomically.</>,
+      foot: (
+        <>
+          {k1 && <ExtLink href={k1.url}>K1</ExtLink>}
+          {k2 && <ExtLink href={k2.url}>K2</ExtLink>}
+          {fund && <ExtLink href={fund.url}>500 XLM fund</ExtLink>}
+        </>
+      ),
+    },
+    {
+      name: "100× thin-book spike",
+      tone: "fail",
+      code: "#10 / #11",
+      body: <>MIN bid depth defeats one rogue keeper spoofing depth; spot divergence trips <strong>#11 PriceDeviationTooHigh</strong>.</>,
+      foot: <span className="muted">Atomic revert · 0 balance drift</span>,
+    },
+    {
+      name: "Stale keeper fail-closed",
+      tone: yusdc?.checkBorrowOk ? "pass" : "warn",
+      code: staleCode,
+      body: <>Past <code>max_snapshot_age_s</code> or 15s future skew, borrowing halts: <strong>{staleName}</strong>.</>,
+      foot: <span className="muted">Live testnet state</span>,
+    },
+  ];
 
   return (
-    <div className="proof-block reveal" id="panel-4">
-      <div className="proof-block-head">
-        <div>
-          <h3 className="proof-block-title">YieldBlox 100× Spike &amp; Stale Keeper Replay</h3>
-          <p className="proof-block-desc">
-            Replays how <code>TaronGuard</code> defeats thin-book oracle spoofing and halts
-            borrowing fail-closed when keeper snapshots expire.
-          </p>
-        </div>
-        <span className="badge badge-warn" data-testid="synthetic-badge">
-          <IconAlert size={12} /> SYNTHETIC REPLAY of R-XLM-001 (USTRY/USDC) scaled to testnet
-        </span>
+    <Panel id="panel-4" index="04" kicker="Synthetic spike · Gate 2" title="YieldBlox 100× spike & stale keeper replay">
+      <div className="honesty-bar tone-synthetic" data-testid="synthetic-badge">
+        <span>{SYNTHETIC_BADGE}</span>
       </div>
-
-      <div className="proof-grid-3">
-        <div className="proof-card">
-          <div>
-            <div className="proof-card-top">
-              <span className="proof-card-title">Healthy Quorum</span>
-              <span className="badge badge-pass"><IconCheck size={11} /> APPROVED</span>
+      <ol className="phases">
+        {phases.map((p) => (
+          <li key={p.name} className={`phase tone-${p.tone}`}>
+            <div className="timeline-head">
+              <span className="timeline-name">{p.name}</span>
+              <Stamp tone={p.tone}>{p.code}</Stamp>
             </div>
-            <p className="proof-card-body">
-              2-of-3 honest keepers align with Reflector and meet the depth floor.{" "}
-              <code>DemoLender.borrow</code> executes atomically.
-            </p>
-          </div>
-          <div className="proof-card-foot">
-            <span style={{ display: "inline-flex", gap: 10 }}>
-              {k1 && (
-                <a href={k1.url} target="_blank" rel="noreferrer" className="ext-link">
-                  K1 <IconExternal size={11} />
-                </a>
-              )}
-              {k2 && (
-                <a href={k2.url} target="_blank" rel="noreferrer" className="ext-link">
-                  K2 <IconExternal size={11} />
-                </a>
-              )}
-            </span>
-            {fund && (
-              <a href={fund.url} target="_blank" rel="noreferrer" className="ext-link">
-                500 XLM Fund <IconExternal size={11} />
-              </a>
-            )}
-          </div>
-        </div>
-
-        <div className="proof-card">
-          <div>
-            <div className="proof-card-top">
-              <span className="proof-card-title">100× Thin-Book Spike</span>
-              <span className="badge badge-fail"><IconX size={11} /> #10 / #11</span>
-            </div>
-            <p className="proof-card-body">
-              <code>MIN</code> bid depth defeats a single rogue keeper reporting spoofed depth;
-              spot divergence triggers <code>#11 PriceDeviationTooHigh</code>.
-            </p>
-          </div>
-          <div className="proof-card-foot">
-            <span>Atomic revert · 0 balance drift</span>
-          </div>
-        </div>
-
-        <div className="proof-card">
-          <div>
-            <div className="proof-card-top">
-              <span className="proof-card-title">Stale Keeper Fail-Closed</span>
-              <span className="badge badge-warn">
-                <IconLock size={11} />{" "}
-                {yusdc?.checkBorrowOk ? "FRESH" : `#${yusdc?.checkBorrowErrorCode ?? 9}`}
-              </span>
-            </div>
-            <p className="proof-card-body">
-              Past <code>max_snapshot_age_s</code> or <code>15s</code> future skew, borrowing halts
-              with{" "}
-              <strong>
-                {yusdc?.checkBorrowOk
-                  ? "currently open"
-                  : yusdc?.checkBorrowErrorName ?? "SdexSnapshotStale"}
-              </strong>
-              .
-            </p>
-          </div>
-          <div className="proof-card-foot">
-            <span>Live testnet state reflected</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="note note-warn" data-testid="p4-footnote">
-        Single-org demo keepers in P0; <code>R-XLM-012</code> CometDEX excluded from P0.
-      </div>
-    </div>
+            <p className="timeline-body">{p.body}</p>
+            <div className="timeline-foot">{p.foot}</div>
+          </li>
+        ))}
+      </ol>
+      <p className="caveat" data-testid="p4-footnote">
+        Single-org demo keepers in P0; <span className="nowrap">R-XLM-012</span> CometDEX excluded from P0.
+      </p>
+    </Panel>
   );
 }
