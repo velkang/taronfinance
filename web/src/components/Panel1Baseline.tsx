@@ -1,104 +1,101 @@
 import type { ScenariosResponse, StatusResponse } from "../api";
 import { shortAddr } from "../api";
+import { IconCheck, IconChevron, IconExternal } from "./Icons";
 
 interface Panel1Props {
   status: StatusResponse;
   scenarios: ScenariosResponse | null;
+  expanded?: boolean;
 }
 
-export function Panel1Baseline({ status, scenarios }: Panel1Props) {
+export function Panel1Baseline({ status, scenarios, expanded = false }: Panel1Props) {
   const usdc = status.assets.find((a) => a.key === "circleUsdc");
   const att = usdc?.attestation;
   const sc1 = scenarios?.scenarios.find((s) => s.id === "scenario-1");
 
   return (
-    <section className="card" id="panel-1">
-      <div className="card-header">
+    <div id="panel-1" style={{ marginTop: 32 }}>
+      <div className="proof-block-head" style={{ marginBottom: 14 }}>
         <div>
-          <h2 className="card-title">Panel 1 — Gate 1 Baseline (Circle Testnet USDC SAC)</h2>
-          <p className="card-subtitle">
-            Native Stellar Asset Contract parity baseline — verifies all 6 negative-amount calls
-            reject with exact <code>ContractError #8</code> before auth.
-          </p>
-        </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <span className="pill pill-info">
-            Executable::{att?.executableKind ?? "StellarAsset"}
-          </span>
-          <span className={`pill ${att?.passed ? "pill-pass" : "pill-fail"}`}>
-            {att?.passed ? "6/6 #8 PASS" : "CHECK FAILED"}
-          </span>
-        </div>
-      </div>
-
-      <div className="metrics-row">
-        <div className="metric">
-          <div className="metric-label">Token Contract</div>
-          <div className="metric-val mono" style={{ fontSize: 13 }}>
+          <h3 className="proof-block-title">Circle Testnet USDC SAC — 6-Probe Baseline</h3>
+          <p className="proof-block-desc">
+            Native <code>Executable::{att?.executableKind ?? "StellarAsset"}</code> contract{" "}
             <a
               href={`https://stellar.expert/explorer/testnet/contract/${status.contracts.circleUsdcSac}`}
               target="_blank"
               rel="noreferrer"
+              className="ext-link mono"
             >
-              {shortAddr(status.contracts.circleUsdcSac, 8, 6)} ↗
+              {shortAddr(status.contracts.circleUsdcSac, 6, 4)} <IconExternal size={11} />
             </a>
-          </div>
-          <div className="metric-sub">Circle Testnet USDC SAC (not Blend USDC)</div>
-        </div>
-        <div className="metric">
-          <div className="metric-label">Overall Status</div>
-          <div className="metric-val" style={{ color: att?.passed ? "var(--pass-text)" : "var(--fail-text)" }}>
-            {att?.overallStatus ?? "—"}
-          </div>
-          <div className="metric-sub">Live RPC attestation</div>
-        </div>
-        <div className="metric">
-          <div className="metric-label">Verified Onchain Proof</div>
-          <div className="metric-val" style={{ fontSize: 13 }}>
-            {sc1?.txHashes[0] ? (
-              <a href={sc1.txHashes[0].url} target="_blank" rel="noreferrer">
-                {shortAddr(sc1.txHashes[0].hash, 10, 6)} ↗
-              </a>
-            ) : (
-              "—"
+            {sc1?.txHashes[0] && (
+              <>
+                {" · Proof tx "}
+                <a
+                  href={sc1.txHashes[0].url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="ext-link mono"
+                >
+                  {shortAddr(sc1.txHashes[0].hash, 8, 5)} <IconExternal size={11} />
+                </a>
+              </>
             )}
-          </div>
-          <div className="metric-sub">stellar.expert testnet tx</div>
+          </p>
         </div>
+        <span className={`badge ${att?.passed ? "badge-pass" : "badge-fail"}`}>
+          <IconCheck size={12} /> {att?.passed ? "6/6 #8 PASS" : "FAILED"}
+        </span>
       </div>
 
-      <div className="table-wrap">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Function</th>
-              <th>Test Amount</th>
-              <th>Observed Error</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(att?.checks ?? []).map((c, idx) => (
-              <tr key={`${c.fnName}-${c.testAmount}-${idx}`}>
-                <td className="mono">{c.fnName}</td>
-                <td className="mono">{c.testAmount === "-1" ? "-1" : "i128::MIN"}</td>
-                <td className="mono">#{c.observedErrCode}</td>
-                <td>
-                  <span className={`pill ${c.status === "Passed" ? "pill-pass" : "pill-fail"}`}>
-                    {c.status}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <details className="disclosure" open={expanded}>
+        <summary>
+          <IconChevron size={15} className="chev" />
+          <span>Inspect all {att?.checks.length ?? 6} Gate 1 probe results</span>
+        </summary>
+        <div className="disclosure-body">
+          <div
+            className="table-wrapper"
+            tabIndex={0}
+            role="region"
+            aria-labelledby="probe-table-caption"
+          >
+            <table className="data-table probe-table">
+              <caption id="probe-table-caption" className="sr-only">
+                Circle testnet USDC SAC negative-amount probe results
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Function</th>
+                  <th scope="col">Test Amount</th>
+                  <th scope="col">Observed Error</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(att?.checks ?? []).map((c, idx) => (
+                  <tr key={`${c.fnName}-${c.testAmount}-${idx}`}>
+                    <th scope="row" className="mono">{c.fnName}</th>
+                    <td className="mono">{c.testAmount === "-1" ? "-1" : "i128::MIN"}</td>
+                    <td className="mono">#{c.observedErrCode}</td>
+                    <td>
+                      <span className={`badge ${c.status === "Passed" ? "badge-pass" : "badge-fail"}`}>
+                        {c.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
 
-      <div className="callout">
+      <div className="note">
         <strong>Prior-storage caveat (<code>soroban-sdk v30.1.0 address.rs:334-354</code>):</strong>{" "}
-        <code>Address::executable()</code> does NOT guarantee prior storage written before an
-        upgrade; it is safe only for checking a callee immediately before invocation.
+        <code>Address::executable()</code> checks bytecode only right before invocation and does
+        NOT guarantee storage written before an upgrade.
       </div>
-    </section>
+    </div>
   );
 }

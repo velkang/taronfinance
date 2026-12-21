@@ -121,12 +121,7 @@ describe("Dashboard honesty badges & caveats (AC-13, AC-14)", () => {
   it("renders required off-chain & synthetic replay badges in Panels 3 and 4", () => {
     const p3 = renderToStaticMarkup(<Panel3LiveDepth status={mockStatus} orderbook={mockBook} />);
     const p4 = renderToStaticMarkup(
-      <Panel4SyntheticSpike
-        status={mockStatus}
-        scenarios={null}
-        walletAddress={null}
-        networkCheck={null}
-      />,
+      <Panel4SyntheticSpike status={mockStatus} scenarios={null} />,
     );
     expect(p3).toContain("Off-chain keeper snapshot (not trustless SDEX read)");
     expect(p4).toContain("SYNTHETIC REPLAY of R-XLM-001 (USTRY/USDC) scaled to testnet");

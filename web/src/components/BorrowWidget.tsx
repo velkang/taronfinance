@@ -9,26 +9,25 @@ import {
 } from "@stellar/stellar-sdk";
 import { decodeTaronError } from "../errors";
 import type { NetworkCheckResult } from "../walletGuard";
-import type { StatusResponse } from "../api";
+import { shortAddr, type StatusResponse } from "../api";
+import { IconCheck, IconCopy, IconExternal, IconLock, IconX } from "./Icons";
 
 interface BorrowWidgetProps {
   status: StatusResponse;
   walletAddress: string | null;
   networkCheck: NetworkCheckResult | null;
-  defaultCollateralToken: string;
-  label: string;
 }
 
 export function BorrowWidget({
   status,
   walletAddress,
   networkCheck,
-  defaultCollateralToken,
-  label,
 }: BorrowWidgetProps) {
+  const [selectedToken, setSelectedToken] = useState(status.contracts.yusdcFixture);
   const [collateral, setCollateral] = useState("100");
   const [debt, setDebt] = useState("10");
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [result, setResult] = useState<{
     kind: "pass" | "fail";
     title: string;
@@ -37,13 +36,44 @@ export function BorrowWidget({
   } | null>(null);
 
   const signingBlocked = !walletAddress || !networkCheck || networkCheck.mismatch;
+  const isDemoLenderCollateral = selectedToken === status.contracts.yusdcFixture;
+
+  const snippet = `// Invoke right before transfers (address.rs:334-354 callee rule)
+let decision = guard.check_borrow(
+    &borrower,
+    &collateral_token,
+    &collateral_amount,
+    &debt_quote,
+)?;
+// Transfers only execute if both Gate 1 & Gate 2 pass.`;
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(snippet);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard unavailable in restricted context
+    }
+  }
 
   async function runSimulate() {
     setBusy(true);
     setResult(null);
     try {
-      const colUnits = BigInt(Math.max(1, Math.floor(Number(collateral) || 1))) * 10_000_000n;
-      const debtUnits = BigInt(Math.max(0, Math.floor(Number(debt) || 0))) * 10_000_000n;
+      const colNum = Number(collateral);
+      const debtNum = Number(debt);
+      if (!Number.isFinite(colNum) || colNum <= 0) {
+        setResult({
+          kind: "fail",
+          title: "Enter a positive collateral amount",
+          detail: "Collateral must be greater than 0 (TaronError #24 InvalidAmount).",
+        });
+        return;
+      }
+      const colUnits = BigInt(Math.max(1, Math.floor(colNum))) * 10_000_000n;
+      const debtUnits = BigInt(Math.max(0, Math.floor(Number.isFinite(debtNum) ? debtNum : 0))) * 10_000_000n;
+
       const server = new rpc.Server(status.rpcUrl);
       const src = walletAddress ?? status.globalConfig.admin;
       const account = await server.getAccount(src);
@@ -56,7 +86,7 @@ export function BorrowWidget({
           guard.call(
             "check_borrow",
             new Address(src).toScVal(),
-            new Address(defaultCollateralToken).toScVal(),
+            new Address(selectedToken).toScVal(),
             nativeToScVal(colUnits, { type: "i128" }),
             nativeToScVal(debtUnits, { type: "i128" }),
           ),
@@ -69,14 +99,14 @@ export function BorrowWidget({
         const dec = decodeTaronError(sim.error);
         setResult({
           kind: "fail",
-          title: `REVERT #${dec.code ?? "?"} (${dec.name}) — Balances strictly unchanged`,
-          detail: dec.message,
+          title: `REVERT #${dec.code ?? "?"} (${dec.name})`,
+          detail: `${dec.message} No balances moved.`,
         });
       } else {
         setResult({
           kind: "pass",
           title: "check_borrow APPROVED (read-only simulation)",
-          detail: "All Gate 1 + Gate 2 checks passed for the entered amounts.",
+          detail: "All Gate 1 and Gate 2 safety checks passed for these amounts.",
         });
       }
     } catch (err) {
@@ -126,8 +156,8 @@ export function BorrowWidget({
         const dec = decodeTaronError(JSON.stringify(sent.errorResult ?? sent));
         setResult({
           kind: "fail",
-          title: `Rejected (${dec.name}) — Balances strictly unchanged`,
-          detail: dec.message,
+          title: `Rejected (${dec.name})`,
+          detail: `${dec.message} Balances remain unchanged.`,
         });
         return;
       }
@@ -135,14 +165,14 @@ export function BorrowWidget({
       setResult({
         kind: "pass",
         title: "Submitted to Stellar Testnet",
-        detail: `Tx hash: ${sent.hash}`,
+        detail: `Transaction hash: ${sent.hash}`,
         txUrl: `${status.explorerBase}/${sent.hash}`,
       });
     } catch (err) {
       const dec = decodeTaronError(err instanceof Error ? err.message : String(err));
       setResult({
         kind: "fail",
-        title: dec.code ? `REVERT #${dec.code} (${dec.name})` : "Borrow blocked / cancelled",
+        title: dec.code ? `REVERT #${dec.code} (${dec.name})` : "Borrow blocked or cancelled",
         detail: dec.message,
       });
     } finally {
@@ -151,68 +181,192 @@ export function BorrowWidget({
   }
 
   return (
-    <div className="widget-box">
-      <div style={{ fontWeight: 700, fontSize: 13 }}>{label}</div>
-      <div className="widget-row">
-        <div className="field">
-          <label htmlFor={`col-${label}`}>Collateral</label>
-          <input
-            id={`col-${label}`}
-            type="number"
-            min="1"
-            value={collateral}
-            onChange={(e) => setCollateral(e.target.value)}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor={`debt-${label}`}>Debt Quote</label>
-          <input
-            id={`debt-${label}`}
-            type="number"
-            min="0"
-            value={debt}
-            onChange={(e) => setDebt(e.target.value)}
-          />
-        </div>
-        <button type="button" className="btn btn-secondary" onClick={runSimulate} disabled={busy}>
-          {busy ? "Running…" : "Simulate check_borrow"}
-        </button>
-        <button
-          type="button"
-          className="btn"
-          onClick={runWalletBorrow}
-          disabled={busy || signingBlocked}
-          title={
-            !walletAddress
-              ? "Connect a Testnet wallet to sign"
-              : networkCheck?.mismatch
-                ? "Wrong network — switch Freighter to Stellar Testnet"
-                : "Sign atomic DemoLender.borrow on Testnet"
-          }
-        >
-          Try Borrow (DemoLender)
-        </button>
-      </div>
-      {signingBlocked && (
-        <div style={{ marginTop: 8, fontSize: 12, color: "var(--text-subtle)" }}>
-          {!walletAddress
-            ? "Read-only simulation works with zero wallet. Connect Freighter on Testnet to submit a signed DemoLender transaction."
-            : "Signing disabled — switch Freighter to Stellar Testnet."}
-        </div>
-      )}
-      {result && (
-        <div className={`callout ${result.kind === "pass" ? "callout-pass" : "callout-fail"}`}>
-          <strong>{result.title}</strong>
-          <div style={{ marginTop: 2 }}>{result.detail}</div>
-          {result.txUrl && (
-            <div style={{ marginTop: 4 }}>
-              <a href={result.txUrl} target="_blank" rel="noreferrer">
-                View transaction on stellar.expert ↗
-              </a>
+    <section className="band band-ink" id="workbench" aria-labelledby="workbench-title">
+      <div className="container workbench-split">
+        <div className="dark-panel">
+          <h2 id="workbench-title" className="section-title" style={{ fontSize: "1.65rem" }}>
+            Try check_borrow Live
+          </h2>
+          <p className="section-lead" style={{ fontSize: 14, marginTop: 8 }}>
+            Simulate any registered testnet asset with zero wallet, or connect Freighter on Testnet
+            to sign an atomic <code>DemoLender.borrow</code> transaction.
+          </p>
+
+          <div className="dark-field-grid">
+            <div className="dark-field full">
+              <label htmlFor="wb-asset">Collateral Asset</label>
+              <select
+                id="wb-asset"
+                value={selectedToken}
+                onChange={(e) => {
+                  setSelectedToken(e.target.value);
+                  setResult(null);
+                }}
+              >
+                <option value={status.contracts.yusdcFixture}>yUSDC Fixture (v2 · DemoLender)</option>
+                <option value={status.contracts.nativeXlmSac}>Native XLM SAC</option>
+                <option value={status.contracts.circleUsdcSac}>Circle Testnet USDC SAC</option>
+                <option value={status.contracts.authFirstFixture}>Auth-First Fixture (expected #14)</option>
+              </select>
+            </div>
+
+            <div className="dark-field">
+              <label htmlFor="wb-collateral">Collateral Amount</label>
+              <input
+                id="wb-collateral"
+                type="number"
+                min="1"
+                step="1"
+                inputMode="numeric"
+                value={collateral}
+                onChange={(e) => setCollateral(e.target.value)}
+              />
+            </div>
+
+            <div className="dark-field">
+              <label htmlFor="wb-debt">Debt Quote</label>
+              <input
+                id="wb-debt"
+                type="number"
+                min="0"
+                step="1"
+                inputMode="numeric"
+                value={debt}
+                onChange={(e) => setDebt(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="dark-actions">
+            <button type="button" className="btn btn-primary-dark" onClick={runSimulate} disabled={busy}>
+              {busy ? "Simulating…" : "Simulate check_borrow"}
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline-dark"
+              onClick={runWalletBorrow}
+              disabled={busy || signingBlocked || !isDemoLenderCollateral}
+            >
+              <IconLock size={14} /> Try Borrow (DemoLender)
+            </button>
+          </div>
+
+          {(signingBlocked || !isDemoLenderCollateral) && (
+            <div style={{ marginTop: 12, fontSize: 12, color: "var(--ink-subtle)" }}>
+              {!isDemoLenderCollateral
+                ? "Signed DemoLender.borrow is wired to yUSDC collateral; simulation runs on all 4 assets."
+                : !walletAddress
+                  ? "Connect Freighter on Testnet in the top bar to sign. Simulation needs zero wallet."
+                  : "Signing blocked — switch Freighter to Stellar Testnet."}
+            </div>
+          )}
+
+          {result && (
+            <div
+              className={`note ${result.kind === "pass" ? "note-dark-pass" : "note-dark-fail"}`}
+              role="status"
+              aria-live="polite"
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 700 }}>
+                {result.kind === "pass" ? <IconCheck size={14} /> : <IconX size={14} />}
+                {result.title}
+              </div>
+              <div style={{ marginTop: 3 }}>{result.detail}</div>
+              {result.txUrl && (
+                <div style={{ marginTop: 6 }}>
+                  <a
+                    href={result.txUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="ext-link"
+                    style={{ color: "#fff", textDecoration: "underline" }}
+                  >
+                    View on stellar.expert <IconExternal size={12} />
+                  </a>
+                </div>
+              )}
             </div>
           )}
         </div>
-      )}
-    </div>
+
+        <div>
+          <h2 className="section-title" style={{ fontSize: "1.65rem" }}>
+            Integrate in 3 lines of Rust
+          </h2>
+          <p className="section-lead" style={{ fontSize: 14.5 }}>
+            Drop <code>TaronGuard</code> directly in front of your Soroban lending pool&apos;s
+            transfer calls. Any failed attestation, upgrade mismatch, stale snapshot, or thin book
+            aborts atomically.
+          </p>
+
+          <div className="code-shell">
+            <div className="code-shell-head">
+              <span>contracts/demo_lender/src/lib.rs</span>
+              <button
+                type="button"
+                className="btn btn-outline-dark btn-sm"
+                style={{ minHeight: 28, padding: "0 10px", fontSize: 12 }}
+                onClick={() => void handleCopy()}
+              >
+                {copied ? <IconCheck size={12} /> : <IconCopy size={12} />}
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
+            <pre className="dark-code-block" aria-label="Soroban Rust integration snippet">
+              <code>
+                <span className="dark-code-cm">{"// Right before transfers (address.rs:334-354)\n"}</span>
+                <span className="dark-code-kw">let</span> decision = guard.<span className="dark-code-fn">check_borrow</span>({"\n"}
+                {"    &borrower,\n"}
+                {"    &collateral_token,\n"}
+                {"    &collateral_amount,\n"}
+                {"    &debt_quote,\n"}
+                {")?;\n"}
+                <span className="dark-code-cm">{"// Transfers run only if both gates pass."}</span>
+              </code>
+            </pre>
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+              gap: 12,
+              marginTop: 18,
+            }}
+          >
+            <a
+              href={`https://stellar.expert/explorer/testnet/contract/${status.contracts.taronGuard}`}
+              target="_blank"
+              rel="noreferrer"
+              className="plate-asset"
+              style={{ padding: "12px 14px", textDecoration: "none" }}
+            >
+              <div>
+                <div style={{ fontSize: 11, color: "var(--ink-subtle)" }}>TaronGuard (Testnet)</div>
+                <strong className="mono" style={{ fontSize: 12.5 }}>
+                  {shortAddr(status.contracts.taronGuard, 8, 6)}
+                </strong>
+              </div>
+              <IconExternal size={13} />
+            </a>
+            <a
+              href={`https://stellar.expert/explorer/testnet/contract/${status.contracts.demoLender}`}
+              target="_blank"
+              rel="noreferrer"
+              className="plate-asset"
+              style={{ padding: "12px 14px", textDecoration: "none" }}
+            >
+              <div>
+                <div style={{ fontSize: 11, color: "var(--ink-subtle)" }}>DemoLender (Testnet)</div>
+                <strong className="mono" style={{ fontSize: 12.5 }}>
+                  {shortAddr(status.contracts.demoLender, 8, 6)}
+                </strong>
+              </div>
+              <IconExternal size={13} />
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
