@@ -1,0 +1,123 @@
+{
+  "status_summary": {
+    "http": 200,
+    "ledgerSeq": 6333789,
+    "closeTime": "1797692600",
+    "cronStatus": "awaiting_secret",
+    "assets": 4,
+    "xlm": {
+      "price": "11951119470169",
+      "timestamp": "1797692400"
+    }
+  },
+  "orderbook_summary": {
+    "http": 200,
+    "spreadBps": 952,
+    "bidDepthQuote": "0",
+    "askDepthQuote": "0",
+    "off_chain_keeper_input": true
+  },
+  "scenarios": {
+    "network": "testnet",
+    "explorerBase": "https://stellar.expert/explorer/testnet/tx",
+    "p0Headline": "~$10.12M\u2013$11.09M (R-XLM-001 YieldBlox + R-XLM-013 Ultra/Aquarius)",
+    "excludedIncidents": [
+      "R-XLM-012 (CometDEX $717.5K) \u2014 excluded from P0"
+    ],
+    "scenarios": [
+      {
+        "id": "scenario-1",
+        "title": "Gate 1 Baseline \u2014 Circle Testnet USDC SAC",
+        "synthetic": false,
+        "status": "PASS (6/6 #8)",
+        "summary": "Live 6-probe negative-amount check (transfer, transfer_from, approve \u00d7 -1, i128::MIN) against Circle testnet USDC SAC returns exact ContractError #8 with Executable::StellarAsset.",
+        "txHashes": [
+          {
+            "label": "Circle USDC SAC 6-probe attest",
+            "hash": "facf16c08f1b3d5e603a5af8553c5b14eda3f3cdc2a19a0f542fe1536a11b5b8",
+            "url": "https://stellar.expert/explorer/testnet/tx/facf16c08f1b3d5e603a5af8553c5b14eda3f3cdc2a19a0f542fe1536a11b5b8"
+          }
+        ]
+      },
+      {
+        "id": "scenario-2",
+        "title": "Upgrade Lockout & Auth-Order Trap (yUSDC + auth_first)",
+        "synthetic": false,
+        "status": "FAIL-CLOSED VERIFIED (#5 \u2192 #8 \u2192 #4, #14)",
+        "summary": "yusdc_bad persists passed=false (Ok(att)) and reverts #5; patched upgrade passes #8; 1-line v2 upgrade immediately invalidates with #4 WasmHashMismatch; auth_first_fixture persists AuthBeforeAmountOrHostError and reverts #14 ProbeInconclusive.",
+        "errorCode": "#5 / #4 / #14",
+        "txHashes": [
+          {
+            "label": "yusdc_bad failed attestation (persisted)",
+            "hash": "0feda4ab9181f861d4dad4405c898a52c78bd6ae42006fcbfbfcfcd96e4975bb",
+            "url": "https://stellar.expert/explorer/testnet/tx/0feda4ab9181f861d4dad4405c898a52c78bd6ae42006fcbfbfcfcd96e4975bb"
+          },
+          {
+            "label": "Upgrade yusdc -> patched",
+            "hash": "a0751f84cbf9f19265a42fbb7a53392b770b73c012704ea77147a11fe69c59d2",
+            "url": "https://stellar.expert/explorer/testnet/tx/a0751f84cbf9f19265a42fbb7a53392b770b73c012704ea77147a11fe69c59d2"
+          },
+          {
+            "label": "yusdc_patched 6/6 pass (#8)",
+            "hash": "64312461df2eb5ab3966227b8c7d458814107d576ad6e24c6a01c029f2360b43",
+            "url": "https://stellar.expert/explorer/testnet/tx/64312461df2eb5ab3966227b8c7d458814107d576ad6e24c6a01c029f2360b43"
+          },
+          {
+            "label": "Upgrade yusdc -> v2 (invalidates #4)",
+            "hash": "7120415129c87d79f1074b2e410c47179b45b662584fb6bd31fdd25a7a83a648",
+            "url": "https://stellar.expert/explorer/testnet/tx/7120415129c87d79f1074b2e410c47179b45b662584fb6bd31fdd25a7a83a648"
+          },
+          {
+            "label": "auth_first_fixture inconclusive (#14)",
+            "hash": "50a680442b03d5a74aa932b37d1e129d1b07600e87e61f4242cd8a3a31cd838e",
+            "url": "https://stellar.expert/explorer/testnet/tx/50a680442b03d5a74aa932b37d1e129d1b07600e87e61f4242cd8a3a31cd838e"
+          },
+          {
+            "label": "Re-attest yusdc_v2 (#8)",
+            "hash": "09ea35f7876668c57610e890bd0ef8661dc2b4639e294278fda7f4abea9c21e5",
+            "url": "https://stellar.expert/explorer/testnet/tx/09ea35f7876668c57610e890bd0ef8661dc2b4639e294278fda7f4abea9c21e5"
+          }
+        ]
+      },
+      {
+        "id": "scenario-3",
+        "title": "Live Market Depth \u2014 XLM/USDC SDEX + Reflector XLM",
+        "synthetic": false,
+        "status": "LIVE (off-chain keeper snapshot)",
+        "summary": "Pairs native XLM SAC Gate 1 baseline with live Reflector CEX/DEX XLM (1e14) and integer \u00b12% Horizon /order_book depth (bids=counter, asks=base\u00d7price). Wide testnet spreads legitimately report $0.00 depth.",
+        "txHashes": [
+          {
+            "label": "Native XLM SAC 6-probe attest",
+            "hash": "f6a6fb92cfa2eab36e0e42dd6c52227609861a9ce87d3d07d0c809bc2e5628a1",
+            "url": "https://stellar.expert/explorer/testnet/tx/f6a6fb92cfa2eab36e0e42dd6c52227609861a9ce87d3d07d0c809bc2e5628a1"
+          }
+        ]
+      },
+      {
+        "id": "scenario-4",
+        "title": "Synthetic Replay \u2014 R-XLM-001 (USTRY/USDC) 100\u00d7 Spike & Stale Keeper",
+        "synthetic": true,
+        "status": "SYNTHETIC REPLAY (#10 / #11 / #9)",
+        "summary": "2-of-3 keeper quorum on yusdc_fixture using MIN bid depth and median spot against Reflector. Demonstrates healthy borrow approval, conservative spoof defense, and fail-closed revert #9 when snapshots expire.",
+        "errorCode": "#9 / #10 / #11",
+        "txHashes": [
+          {
+            "label": "Keeper 1 snapshot",
+            "hash": "55b8eabbd24d33fe5829bf72639f1ae7402038d167d2a1f084372e3c3aa098dd",
+            "url": "https://stellar.expert/explorer/testnet/tx/55b8eabbd24d33fe5829bf72639f1ae7402038d167d2a1f084372e3c3aa098dd"
+          },
+          {
+            "label": "Keeper 2 snapshot",
+            "hash": "63cf4c370cb494692714c13da5099f55d0f043021193fe736c82c5fc66b39974",
+            "url": "https://stellar.expert/explorer/testnet/tx/63cf4c370cb494692714c13da5099f55d0f043021193fe736c82c5fc66b39974"
+          },
+          {
+            "label": "DemoLender funded 500 XLM",
+            "hash": "13515d5c15272ca2c4300ece35758c6160e4f26cc3571c5f56cc5bb467a08445",
+            "url": "https://stellar.expert/explorer/testnet/tx/13515d5c15272ca2c4300ece35758c6160e4f26cc3571c5f56cc5bb467a08445"
+          }
+        ]
+      }
+    ]
+  }
+}

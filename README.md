@@ -1,0 +1,103 @@
+# Taron Finance (`TaronFi`)
+
+**Atomic collateral safety guard for Stellar Soroban lending markets — built for Stellar Hacks: Full Orbit (`TESTNET ONLY`).**
+
+- **Live Dashboard (read-only, no wallet needed):** [`https://taronfi.velikanghost.workers.dev`](https://taronfi.velikanghost.workers.dev)
+- **Live API:** [`/api/status`](https://taronfi.velikanghost.workers.dev/api/status) · [`/api/orderbook`](https://taronfi.velikanghost.workers.dev/api/orderbook) · [`/api/scenarios`](https://taronfi.velikanghost.workers.dev/api/scenarios)
+
+Two verified 2026 Stellar exploits — **YieldBlox** (`R-XLM-001`, `~$10M–$10.97M`) and **Ultra/Aquarius** (`R-XLM-013`, `~$119.6K`) — drove **`~$10.12M–$11.09M`** in losses. **`TaronGuard`** stops both failure classes atomically right before a borrow executes:
+
+1. **Gate 1 — Negative-Transfer Parity & Live Upgrade Lock (`CAP-85`):** Runs 6 onchain probes (`transfer`, `transfer_from`, `approve` × `-1`, `i128::MIN`) against the token contract, persists forensic evidence (`Ok(att)`) even on failure (no rollback), and checks live `Address::executable()` immediately before borrow use so any 1-line WASM upgrade instantly reverts **`#4 WasmHashMismatch`**.
+2. **Gate 2 — Exit-Market Depth & Cross-Checks:** Combines live **Reflector CEX/DEX SEP-40** prices (`1e14`), optional secondary SEP-40 cross-oracle checks (`#20`), optional onchain Soroban pool reserves (`#7`), and **`k-of-n` (`2-of-3` demo) keeper snapshots** of classic Horizon `/order_book` `±2%` depth using **`MIN` bid depth**, **median spot**, and a **`15 s` future-skew guard** (`#9`).
+
+> **Scope Note:** **`R-XLM-012` (CometDEX `$717.5K`) is explicitly excluded (`~$10.12M–$11.09M` covers `R-XLM-001` + `R-XLM-013`)** because it is an AMM math bug outside TaronFi's two gates. Not a Blend fork, not an audit certificate.
+
+---
+
+## Live Testnet Proof Archive (Protocol 30)
+
+All contracts deployed and verified on **Stellar Testnet** (`2026-12-19`, `soroban-sdk = "=30.1.0"`, `stellar-cli 30.1.0`).
+
+| Contract             | Testnet ID                                                                                                                                                              | Notes                                                                     |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| **`TaronGuard`**     | [`CCDKX5SMGN347IMAH3AZJ3GNWKRDGPM72XS462HE5ZK62SBCXE4RNXHS`](https://stellar.expert/explorer/testnet/contract/CCDKX5SMGN347IMAH3AZJ3GNWKRDGPM72XS462HE5ZK62SBCXE4RNXHS) | `24,402 B` · `2-of-3` keeper quorum · `CAP-78` TTL · `CAP-82` `I256` math |
+| **`DemoLender`**     | [`CBHGAHEES4SEMFHGNAWPY4UYGCQ552DVOROMOEJ7K2M5HNXZ2UBSDDYB`](https://stellar.expert/explorer/testnet/contract/CBHGAHEES4SEMFHGNAWPY4UYGCQ552DVOROMOEJ7K2M5HNXZ2UBSDDYB) | `6,451 B` · Thin borrow/repay wrapper · funded with `500 XLM`             |
+| `yusdc_fixture`      | [`CAVJIJZOZ6BKFXUS5D6KZ4L26VG7DQFAR3ZLSZ4NUWKPKPO6WLOOY3RQ`](https://stellar.expert/explorer/testnet/contract/CAVJIJZOZ6BKFXUS5D6KZ4L26VG7DQFAR3ZLSZ4NUWKPKPO6WLOOY3RQ) | Upgrades `bad` → `patched` → `v2` (distinct WASM hashes below)            |
+| `auth_first_fixture` | [`CDCKX7BSNQRZTEOBTLLFXK3S3DSSJYK5PTG7DGF5JZB2XY4YTOYEVLMC`](https://stellar.expert/explorer/testnet/contract/CDCKX7BSNQRZTEOBTLLFXK3S3DSSJYK5PTG7DGF5JZB2XY4YTOYEVLMC) | Calls `require_auth()` before checking `amount < 0` → `#14`               |
+| `mock_pool`          | [`CAE3BC4LDR7VABQAGDXWK23AOLALSTGZQAGEIQTHQ3CZB5LCNHU4DOLR`](https://stellar.expert/explorer/testnet/contract/CAE3BC4LDR7VABQAGDXWK23AOLALSTGZQAGEIQTHQ3CZB5LCNHU4DOLR) | Optional Soroban reserve-depth fixture (`CAP-78` TTL)                     |
+| Circle `USDC` SAC    | [`CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) | Canonical Gate 1 SAC baseline (NOT Blend `USDC`)                          |
+| Native `XLM` SAC     | [`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`](https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC) | Scenario 3 collateral & `DemoLender` debt token                           |
+| Reflector CEX/DEX    | [`CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63`](https://stellar.expert/explorer/testnet/contract/CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63) | SEP-40 primary oracle, `decimals() = 14` (NOT expiring DEX)               |
+
+### Verified Scenario Transaction Hashes (`stellar.expert`)
+
+| Scenario                             | Outcome                                            | Testnet Tx Hash                                                                                                                                                                                                                                                 |
+| ------------------------------------ | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1 — Circle `USDC` SAC Baseline**   | `StellarAsset`, `6/6` `#8 PASS`                    | [`facf16c0…b5b8`](https://stellar.expert/explorer/testnet/tx/facf16c08f1b3d5e603a5af8553c5b14eda3f3cdc2a19a0f542fe1536a11b5b8)                                                                                                                                  |
+| **2a — `yusdc_bad` No-Op**           | Persists `passed: false` (`Ok(att)`), reverts `#5` | [`0feda4ab…75bb`](https://stellar.expert/explorer/testnet/tx/0feda4ab9181f861d4dad4405c898a52c78bd6ae42006fcbfbfcfcd96e4975bb)                                                                                                                                  |
+| **2b — Upgrade → `patched` & Pass**  | Upgrade + `6/6` `#8 PASS`                          | [`a0751f84…9d2`](https://stellar.expert/explorer/testnet/tx/a0751f84cbf9f19265a42fbb7a53392b770b73c012704ea77147a11fe69c59d2) · [`64312461…0b43`](https://stellar.expert/explorer/testnet/tx/64312461df2eb5ab3966227b8c7d458814107d576ad6e24c6a01c029f2360b43)  |
+| **2c — Upgrade → `v2` Invalidation** | `assert_attested` reverted `Error(Contract, #4)`   | [`71204151…a648`](https://stellar.expert/explorer/testnet/tx/7120415129c87d79f1074b2e410c47179b45b662584fb6bd31fdd25a7a83a648)                                                                                                                                  |
+| **2d — `auth_first_fixture`**        | `AuthBeforeAmountOrHostError`, reverts `#14`       | [`50a68044…838e`](https://stellar.expert/explorer/testnet/tx/50a680442b03d5a74aa932b37d1e129d1b07600e87e61f4242cd8a3a31cd838e)                                                                                                                                  |
+| **3 — Native `XLM` SAC Baseline**    | `StellarAsset`, `6/6` `#8 PASS`                    | [`f6a6fb92…28a1`](https://stellar.expert/explorer/testnet/tx/f6a6fb92cfa2eab36e0e42dd6c52227609861a9ce87d3d07d0c809bc2e5628a1)                                                                                                                                  |
+| **4 — `2-of-3` Keeper Quorum**       | Healthy `approved: true` (K1 + K2 snapshots)       | [`55b8eabb…98dd`](https://stellar.expert/explorer/testnet/tx/55b8eabbd24d33fe5829bf72639f1ae7402038d167d2a1f084372e3c3aa098dd) · [`63cf4c37…9974`](https://stellar.expert/explorer/testnet/tx/63cf4c370cb494692714c13da5099f55d0f043021193fe736c82c5fc66b39974) |
+
+Full archive: [`deployments/testnet.json`](deployments/testnet.json) · [`evidence/p0_tx_hashes.json`](evidence/p0_tx_hashes.json).
+
+> **Observed Protocol 30 RPC Quirk (Scenario 2d):** When `probe_and_attest` trapped 6 `Error(Auth, InvalidAction)` calls inside `try_invoke_contract` and wrote `Attestation` containing `AuthBeforeAmountOrHostError`, `simulateTransaction` under-estimated `write_bytes: 1360` while actual ledger execution wrote `1500` bytes (`ResourceLimitExceeded`). Bumping `write_bytes` to `2048` succeeded at ledger `6333593`.
+
+---
+
+## Live Testnet Demo (No Rust, No Wallet Keys)
+
+Requires Node.js `>= 22.18`:
+
+```bash
+pnpm install && pnpm run demo
+```
+
+Verified wall-clock runtime: **`~3.65 s`** (writes [`evidence/last_run.json`](evidence/last_run.json)). Checks live `TaronGuard` global config, Circle `USDC` SAC, `yusdc_v2`, `auth_first_fixture` (`#14`), Reflector `XLM`/`USDC` (`1e14`), live Horizon `±2%` `/order_book` depth, and `check_borrow` fail-closed state.
+
+---
+
+## Architecture & What It Is / Is Not
+
+- **Contracts (`contracts/`):** `taron_guard`, `demo_lender`, `yusdc_fixture`, `auth_first_fixture`, `mock_pool` (plus prototype `taron_proto`).
+- **Off-chain Watcher (`watcher-cli/`):** Pure integer/rational `±2%` Horizon `/order_book` module (`bids[].amount` is already in `counter` USDC; `asks[].amount` is in `base` XLM × `price_r.n/d`), RPC `getLatestLedger.result.closeTime` (never `Date.now()`), zero `queryEvents`.
+- **Cloudflare Workers + Static Assets + Cron (`worker/`, `wrangler.jsonc`):** Built with **Vite 7** (`web/dist/`) + **`wrangler` (`4.176.0`)**. `@stellar/stellar-sdk` `17.5.0` Ed25519 signing verified live inside **`workerd 2026-12-16`**.
+- **Interactive Dashboard (`web/`):** Read-only **"Check Before You Deposit"** pre-deposit check for everyday DeFi users + pool curator/integrator view + all 4 scenario panels + `@creit.tech/stellar-wallets-kit` **`2.8.0`** explicitly pinned to `Networks.TESTNET` with blocking red mismatch banner.
+
+| What TaronFi IS                                                                                                                         | What TaronFi is NOT                                                                   |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Atomic borrow-time Soroban guard combining live `CAP-85` 6-probe `#8` checks + `k-of-n` `±2%` order-book depth + Reflector cross-checks | Not a replacement for manual audits; not a Blend fork; not an off-chain scanner alone |
+| Covered exploit classes: `~$10.12M–$11.09M` (`R-XLM-001` + `R-XLM-013`)                                                                 | `R-XLM-012` CometDEX (`$717.5K`), AMM math bugs, and issuer clawbacks are excluded    |
+
+---
+
+## Reproducible Build & Test Commands
+
+```bash
+# 1. Rust unit & integration tests (11/11 passing)
+cargo test --workspace
+
+# 2. Deterministic WASM rebuilds + SHA-256 verification
+./scripts/rebuild.sh
+(cd artifacts/wasm && shasum -a 256 -c SHA256SUMS.txt)
+
+# 3. Watcher CLI unit tests + live testnet demo
+pnpm --filter @taronfi/watcher-cli test && pnpm run demo
+
+# 4. Cloudflare Worker tests + full Vite + Worker build & Wrangler dry-run
+pnpm --filter @taronfi/worker test
+pnpm run typecheck:web && pnpm run test:web && pnpm run build && pnpm run deploy:dry-run
+```
+
+---
+
+## Caveats & Security Boundaries
+
+- **Prior-storage caveat (verbatim, `soroban-sdk v30.1.0 address.rs:334-354`):** `Address::executable()` does NOT guarantee prior storage written before an upgrade; it is safe only for checking a callee immediately before invocation.
+- **Off-chain SDEX snapshot:** Classic Stellar SDEX `LedgerKey::Offer` cannot be read directly from Soroban contracts; `TaronGuard` uses an off-chain keeper snapshot (badged in UI & CLI) paired with trustless optional Soroban pool reserves and onchain Reflector SEP-40 prices.
+- **Single-org demo keepers:** Testnet uses 3 single-org keeper keys (`2-of-3` quorum). Production requires independent keeper organizations and a multisig/timelock admin.
+- **Testnet spread behavior:** Live testnet `XLM/USDC` often sits at `~952 bps` spread (`>4%`), so strict `±2%` depth legitimately reports **`$0.00`** rather than widening the band to fake green numbers.
+
+Licensed under [MIT](LICENSE).

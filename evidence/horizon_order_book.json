@@ -1,0 +1,94 @@
+{
+  "bids": [
+    {
+      "price_r": {
+        "n": 27,
+        "d": 250
+      },
+      "price": "0.1080000",
+      "amount": "48126.8035456"
+    },
+    {
+      "price_r": {
+        "n": 53973,
+        "d": 500000
+      },
+      "price": "0.1079460",
+      "amount": "5.3973000"
+    },
+    {
+      "price_r": {
+        "n": 1,
+        "d": 10
+      },
+      "price": "0.1000000",
+      "amount": "30.0000000"
+    },
+    {
+      "price_r": {
+        "n": 99221,
+        "d": 1000000
+      },
+      "price": "0.0992210",
+      "amount": "3.9688400"
+    },
+    {
+      "price_r": {
+        "n": 2,
+        "d": 21
+      },
+      "price": "0.0952381",
+      "amount": "54.9375630"
+    }
+  ],
+  "asks": [
+    {
+      "price_r": {
+        "n": 297,
+        "d": 2500
+      },
+      "price": "0.1188000",
+      "amount": "1517.9094773"
+    },
+    {
+      "price_r": {
+        "n": 3,
+        "d": 25
+      },
+      "price": "0.1200000",
+      "amount": "20.0000000"
+    },
+    {
+      "price_r": {
+        "n": 307,
+        "d": 2500
+      },
+      "price": "0.1228000",
+      "amount": "4.0000000"
+    },
+    {
+      "price_r": {
+        "n": 1229,
+        "d": 10000
+      },
+      "price": "0.1229000",
+      "amount": "2.0000000"
+    },
+    {
+      "price_r": {
+        "n": 123,
+        "d": 1000
+      },
+      "price": "0.1230000",
+      "amount": "2.0000000"
+    }
+  ],
+  "base": {
+    "asset_type": "native"
+  },
+  "counter": {
+    "asset_type": "credit_alphanum4",
+    "asset_code": "USDC",
+    "asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+  }
+}

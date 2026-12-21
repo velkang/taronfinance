@@ -1,0 +1,49 @@
+{
+  "network": "testnet",
+  "recordedAt": "2026-12-19T14:48:18Z",
+  "explorerBase": "https://stellar.expert/explorer/testnet/tx",
+  "uploads": {
+    "yusdcBad": "7acadfe65c178cbe9ba9295f933f0f16706934f239bd18ce21267539a8c746e8",
+    "yusdcPatched": "c74d0cc07c7343ae7a52c73406fdc6b643bf3f5a9df7fa9b91c998ea030de211",
+    "yusdcV2": "36613c38764772c5d3f1ff182f6482a34aaac8f699e1675e4631234d4e09bdaa",
+    "authFirstFixture": "600be3b9e3a6d125eb325b056465c397872af7e0c57d981e15aaeb72f1cb987b",
+    "mockPool": "1f8056762d00a5a15846af4b5a699f465b0fed7b5ba8df21cdab47c4eab0b01a",
+    "taronGuard": "9f819bfd6ee87fdbb074a7b978a8c3a1474613d212212a51ddefaf0ed7ab4554",
+    "demoLender": "7b59dd62f83c27c4787e0fdc04c89a78745e7be3cb09a10af2a8d4ec5dc3507e"
+  },
+  "deploys": {
+    "yusdcFixture": "8fd691b66e3c617d952986b6265de71e5358f06fb840bb0b039b5d7f71addf43",
+    "authFirstFixture": "5ca2512ed2f6fbb28680e8ce4c2ea189c422f2fe28be045abcc84f11991ca112",
+    "mockPool": "64454ead878da8604058228dbe998c4edefb3dd7b0960c8c9bac9800bde5cead",
+    "taronGuard": "ee7b737191f45dc418b1ff1a75681f986fc9f4bfff4568698498c868667510b3",
+    "demoLender": "fd5492a1b78d6d37a2c7f50a54d480716b29101157beb91e3e9dda83a6bb9627"
+  },
+  "initAndRegister": {
+    "initGuard": "a5a45a974b1bf0f186deef58ed71ba10ec83769869a9808291d04d0b3ef674d1",
+    "initYusdc": "f83228afb7f6387f71b21e3dc31917b8b9069ac7f4675ed26320652f1f0f300b",
+    "initAuthFirst": "de771cf6109c4d27e6c631e874f34a6db126cc61882a25ff4478fdfe74940c01",
+    "initMockPool": "47c1950fe3761394715f62976ddb5b53e431c250591ea8cb47a3098a424776e8",
+    "registerCircleUsdc": "ec0079b8d0fafd5c4acc85086d631d5d8f78e116244b28f177fc90a6dbc98fea",
+    "registerYusdc": "880a126f454b2fe8f49cbfcd83a66818afe8b16f9c6e3ee60a4a9eea01936054",
+    "registerAuthFirst": "b905ce5b177478b798b86441158da358678906ddff700a31b2dec91592c858a5",
+    "registerNativeXlm": "91b2b3d866e49f85c252a2e3578156971f097d6c983dfc7afeb184b4a410baff",
+    "mintYusdcToBorrower": "5b2f97efbd10aaa9f08f380aec6eb76b12d503e07e74678e494909dd0817f77e",
+    "initDemoLender": "10017f08ad305428e2e763cfbc81eeb35161cc2a1c6ac64c2f4eab90c19ea653",
+    "fundDemoLender500Xlm": "13515d5c15272ca2c4300ece35758c6160e4f26cc3571c5f56cc5bb467a08445"
+  },
+  "scenarios": {
+    "scenario1_circleUsdcSacPass": "facf16c08f1b3d5e603a5af8553c5b14eda3f3cdc2a19a0f542fe1536a11b5b8",
+    "scenario2a_yusdcBadFailPersisted": "0feda4ab9181f861d4dad4405c898a52c78bd6ae42006fcbfbfcfcd96e4975bb",
+    "scenario2b_upgradeYusdcPatched": "a0751f84cbf9f19265a42fbb7a53392b770b73c012704ea77147a11fe69c59d2",
+    "scenario2b_probeYusdcPatchedPass": "64312461df2eb5ab3966227b8c7d458814107d576ad6e24c6a01c029f2360b43",
+    "scenario2c_upgradeYusdcV2": "7120415129c87d79f1074b2e410c47179b45b662584fb6bd31fdd25a7a83a648",
+    "scenario2d_probeAuthFirstInconclusive": "50a680442b03d5a74aa932b37d1e129d1b07600e87e61f4242cd8a3a31cd838e",
+    "scenario2_reattestYusdcV2Pass": "09ea35f7876668c57610e890bd0ef8661dc2b4639e294278fda7f4abea9c21e5",
+    "scenario3_nativeXlmSacPass": "f6a6fb92cfa2eab36e0e42dd6c52227609861a9ce87d3d07d0c809bc2e5628a1",
+    "scenario4_keeper1Snapshot": "55b8eabbd24d33fe5829bf72639f1ae7402038d167d2a1f084372e3c3aa098dd",
+    "scenario4_keeper2Snapshot": "63cf4c370cb494692714c13da5099f55d0f043021193fe736c82c5fc66b39974"
+  },
+  "notes": {
+    "scenario2dRpcSimQuirk": "Protocol 30 simulateTransaction under-estimated write_bytes=1360 while actual AuthBeforeAmountOrHostError write required 1500 bytes; bumped to 2048 via scripts/finish_t106.sh and succeeded at ledger 6333593."
+  }
+}

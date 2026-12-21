@@ -1,0 +1,37 @@
+{
+  "name": "taronfinance",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.1.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:web": "vite",
+    "build": "vite build",
+    "deploy": "wrangler deploy",
+    "deploy:dry-run": "wrangler deploy --dry-run",
+    "tail": "wrangler tail",
+    "test:web": "vitest run web/src",
+    "typecheck:web": "tsc -p web/tsconfig.json --noEmit",
+    "demo": "pnpm --filter @taronfi/watcher-cli run demo"
+  },
+  "dependencies": {
+    "@creit.tech/stellar-wallets-kit": "2.8.0",
+    "@stellar/stellar-sdk": "17.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250401.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.8.0",
+    "vite": "^7.0.0",
+    "vitest": "^3.1.0",
+    "wrangler": "4.176.0"
+  }
+}

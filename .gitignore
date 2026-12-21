@@ -1,0 +1,17 @@
+target/
+node_modules/
+dist/
+web/dist/
+.cloudflare/
+.wrangler/
+.dev.vars
+.env
+.env.*
+*.secret
+*.key
+*.pem
+.DS_Store
+evidence/tmp/
+docs
+artifacts
+evidence/workerd_signing_spike.md

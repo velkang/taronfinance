@@ -1,0 +1,19 @@
+[package]
+name = "taron-guard"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk.workspace = true
+
+[dev-dependencies]
+soroban-sdk = { version = "=30.1.0", features = ["testutils"] }
+yusdc-fixture = { path = "../yusdc_fixture" }
+auth-first-fixture = { path = "../auth_first_fixture" }
+mock-pool = { path = "../mock_pool" }
+demo-lender = { path = "../demo_lender" }

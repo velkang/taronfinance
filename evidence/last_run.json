@@ -1,0 +1,298 @@
+{
+  "generatedAt": "2026-12-19T14:55:03.920Z",
+  "durationMs": 2169,
+  "network": "testnet",
+  "ledger": {
+    "sequence": 6333689,
+    "closeTime": "1797692100"
+  },
+  "contracts": {
+    "taronGuard": "CCDKX5SMGN347IMAH3AZJ3GNWKRDGPM72XS462HE5ZK62SBCXE4RNXHS",
+    "demoLender": "CBHGAHEES4SEMFHGNAWPY4UYGCQ552DVOROMOEJ7K2M5HNXZ2UBSDDYB",
+    "yusdcFixture": "CAVJIJZOZ6BKFXUS5D6KZ4L26VG7DQFAR3ZLSZ4NUWKPKPO6WLOOY3RQ",
+    "authFirstFixture": "CDCKX7BSNQRZTEOBTLLFXK3S3DSSJYK5PTG7DGF5JZB2XY4YTOYEVLMC",
+    "mockPool": "CAE3BC4LDR7VABQAGDXWK23AOLALSTGZQAGEIQTHQ3CZB5LCNHU4DOLR",
+    "circleUsdcSac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "nativeXlmSac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "reflectorCexDex": "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63"
+  },
+  "globalConfig": {
+    "admin": "GDQS7AWVREHLYYQIFCVKR7C37DW7EHOCB3EWNQXC5XLWSAETOKPOEHXG",
+    "pendingAdmin": null,
+    "paused": false,
+    "quorumK": 2,
+    "keepers": [
+      "GCBPF3ZI74SJDSQGWT3ZLJ555UV7QXGJB4ZZM65LB5AVCEMFHM2SU6IY",
+      "GB3KN2FSZBWVTBWYYHYLJ7XYVBJ7OVQZFBZQO2L5BE3K2C4GQTGU3KQY",
+      "GBT46QZVBBGOMIFAVZIXK6RTHBMDXETILF3P6UWD6GMVWUXWHRS6EHZR"
+    ],
+    "maxFutureSkewS": "15"
+  },
+  "scenario1_circleUsdcSac": {
+    "token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "attestation": {
+      "executableKind": "StellarAsset",
+      "wasmHashHex": null,
+      "passed": true,
+      "overallStatus": "Passed",
+      "attestedTs": "1797690845",
+      "checks": [
+        {
+          "fnName": "transfer",
+          "testAmount": "-1",
+          "status": "Passed",
+          "observedErrCode": 8
+        },
+        {
+          "fnName": "transfer",
+          "testAmount": "-170141183460469231731687303715884105728",
+          "status": "Passed",
+          "observedErrCode": 8
+        },
+        {
+          "fnName": "transfer_from",
+          "testAmount": "-1",
+          "status": "Passed",
+          "observedErrCode": 8
+        },
+        {
+          "fnName": "transfer_from",
+          "testAmount": "-170141183460469231731687303715884105728",
+          "status": "Passed",
+          "observedErrCode": 8
+        },
+        {
+          "fnName": "approve",
+          "testAmount": "-1",
+          "status": "Passed",
+          "observedErrCode": 8
+        },
+        {
+          "fnName": "approve",
+          "testAmount": "-170141183460469231731687303715884105728",
+          "status": "Passed",
+          "observedErrCode": 8
+        }
+      ]
+    }
+  },
+  "scenario2_yusdcAndAuthFirst": {
+    "yusdcFixture": {
+      "token": "CAVJIJZOZ6BKFXUS5D6KZ4L26VG7DQFAR3ZLSZ4NUWKPKPO6WLOOY3RQ",
+      "attestation": {
+        "executableKind": "Wasm",
+        "wasmHashHex": "b987f769221871bfea393a4b95e8cb8d615ca139de322873e84150c3ef7e76bc",
+        "passed": true,
+        "overallStatus": "Passed",
+        "attestedTs": "1797691630",
+        "checks": [
+          {
+            "fnName": "transfer",
+            "testAmount": "-1",
+            "status": "Passed",
+            "observedErrCode": 8
+          },
+          {
+            "fnName": "transfer",
+            "testAmount": "-170141183460469231731687303715884105728",
+            "status": "Passed",
+            "observedErrCode": 8
+          },
+          {
+            "fnName": "transfer_from",
+            "testAmount": "-1",
+            "status": "Passed",
+            "observedErrCode": 8
+          },
+          {
+            "fnName": "transfer_from",
+            "testAmount": "-170141183460469231731687303715884105728",
+            "status": "Passed",
+            "observedErrCode": 8
+          },
+          {
+            "fnName": "approve",
+            "testAmount": "-1",
+            "status": "Passed",
+            "observedErrCode": 8
+          },
+          {
+            "fnName": "approve",
+            "testAmount": "-170141183460469231731687303715884105728",
+            "status": "Passed",
+            "observedErrCode": 8
+          }
+        ]
+      }
+    },
+    "authFirstFixture": {
+      "token": "CDCKX7BSNQRZTEOBTLLFXK3S3DSSJYK5PTG7DGF5JZB2XY4YTOYEVLMC",
+      "attestation": {
+        "executableKind": "Wasm",
+        "wasmHashHex": "bbde9a15ddfc42948778cd4c3aa93562f4b7acede34e6448cc3d879476959437",
+        "passed": false,
+        "overallStatus": "AuthBeforeAmountOrHostError",
+        "attestedTs": "1797691620",
+        "checks": [
+          {
+            "fnName": "transfer",
+            "testAmount": "-1",
+            "status": "AuthBeforeAmountOrHostError",
+            "observedErrCode": 4294967295
+          },
+          {
+            "fnName": "transfer",
+            "testAmount": "-170141183460469231731687303715884105728",
+            "status": "AuthBeforeAmountOrHostError",
+            "observedErrCode": 4294967295
+          },
+          {
+            "fnName": "transfer_from",
+            "testAmount": "-1",
+            "status": "AuthBeforeAmountOrHostError",
+            "observedErrCode": 4294967295
+          },
+          {
+            "fnName": "transfer_from",
+            "testAmount": "-170141183460469231731687303715884105728",
+            "status": "AuthBeforeAmountOrHostError",
+            "observedErrCode": 4294967295
+          },
+          {
+            "fnName": "approve",
+            "testAmount": "-1",
+            "status": "AuthBeforeAmountOrHostError",
+            "observedErrCode": 4294967295
+          },
+          {
+            "fnName": "approve",
+            "testAmount": "-170141183460469231731687303715884105728",
+            "status": "AuthBeforeAmountOrHostError",
+            "observedErrCode": 4294967295
+          }
+        ]
+      },
+      "assertAttestedSim": {
+        "ok": false,
+        "errorCode": 14,
+        "errorName": "ProbeInconclusive"
+      }
+    }
+  },
+  "scenario3_liveXlmUsdcDepth": {
+    "off_chain_keeper_input": true,
+    "nativeXlmSacAttestation": {
+      "executableKind": "StellarAsset",
+      "wasmHashHex": null,
+      "passed": true,
+      "overallStatus": "Passed",
+      "attestedTs": "1797691665",
+      "checks": [
+        {
+          "fnName": "transfer",
+          "testAmount": "-1",
+          "status": "Passed",
+          "observedErrCode": 8
+        },
+        {
+          "fnName": "transfer",
+          "testAmount": "-170141183460469231731687303715884105728",
+          "status": "Passed",
+          "observedErrCode": 8
+        },
+        {
+          "fnName": "transfer_from",
+          "testAmount": "-1",
+          "status": "Passed",
+          "observedErrCode": 8
+        },
+        {
+          "fnName": "transfer_from",
+          "testAmount": "-170141183460469231731687303715884105728",
+          "status": "Passed",
+          "observedErrCode": 8
+        },
+        {
+          "fnName": "approve",
+          "testAmount": "-1",
+          "status": "Passed",
+          "observedErrCode": 8
+        },
+        {
+          "fnName": "approve",
+          "testAmount": "-170141183460469231731687303715884105728",
+          "status": "Passed",
+          "observedErrCode": 8
+        }
+      ]
+    },
+    "reflectorXlm": {
+      "price": "11941570459131",
+      "timestamp": "1797691800"
+    },
+    "reflectorUsdc": {
+      "price": "99990434319516",
+      "timestamp": "1797691800"
+    },
+    "orderbookDepth": {
+      "valid": true,
+      "crossed": false,
+      "bandBps": 200,
+      "minOrderQuote": "1000000",
+      "bestBid1e14": "10800000000000",
+      "bestAsk1e14": "11880000000000",
+      "spotPrice1e14": "11340000000000",
+      "spreadBps": 952,
+      "bidDepthQuote": "0",
+      "askDepthQuote": "0",
+      "filteredDustLevels": 1,
+      "includedBidLevels": 0,
+      "includedAskLevels": 0,
+      "nonDustBidCount": 14,
+      "nonDustAskCount": 54,
+      "lowerBound1e14": "11113200000000",
+      "upperBound1e14": "11566800000000",
+      "off_chain_keeper_input": true
+    },
+    "checkBorrowSim": {
+      "ok": false,
+      "errorCode": 8,
+      "errorName": "SdexSnapshotMissing"
+    }
+  },
+  "scenario4_syntheticReplayState": {
+    "synthetic": true,
+    "note": "Snapshots for yusdc_fixture are synthetic testnet replays of R-XLM-001 (USTRY/USDC). Single-org demo keepers in P0; R-XLM-012 CometDEX excluded from P0.",
+    "snapshots": [
+      {
+        "keeper": "GCBPF3ZI74SJDSQGWT3ZLJ555UV7QXGJB4ZZM65LB5AVCEMFHM2SU6IY",
+        "bidDepthQuote": "600000000000",
+        "askDepthQuote": "600000000000",
+        "spotPrice1e14": "99998339994357",
+        "spreadBps": 40,
+        "observedTs": "1797691665",
+        "ageSeconds": 435
+      },
+      {
+        "keeper": "GB3KN2FSZBWVTBWYYHYLJ7XYVBJ7OVQZFBZQO2L5BE3K2C4GQTGU3KQY",
+        "bidDepthQuote": "650000000000",
+        "askDepthQuote": "650000000000",
+        "spotPrice1e14": "99998339994357",
+        "spreadBps": 40,
+        "observedTs": "1797691665",
+        "ageSeconds": 435
+      }
+    ],
+    "checkBorrowNowSim": {
+      "ok": false,
+      "errorCode": 9,
+      "errorName": "SdexSnapshotStale",
+      "decision": null
+    }
+  },
+  "caveats": [
+    "Address::executable() does NOT guarantee prior storage written before an upgrade (soroban-sdk v30.1.0 address.rs:334-354).",
+    "Classic SDEX /order_book depth is an off-chain keeper snapshot (not a trustless onchain read).",
+    "R-XLM-012 CometDEX is excluded from the P0 loss headline (~$10.12M-$11.09M)."
+  ]
+}
