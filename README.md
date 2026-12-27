@@ -73,6 +73,17 @@ Verified wall-clock runtime: **`~3.65 s`** (writes [`evidence/last_run.json`](ev
 
 ---
 
+## Path to Mainnet
+
+**Target lender (not yet contacted, no endorsement):** a curator-run USPC/USDC market on [Templar Precept](https://github.com/Templar-Protocol/precept). On `2026-12-22` the pool held about **3.1M USPC** of collateral, priced at net asset value, while the classic Stellar DEX had **no USDC bids** for USPC. Holders may have other exits, such as issuer redemption, that we have not measured.
+
+1. **Talk to the lender** (January 2027), then run **shadow mode**: 30 days of public, read-only verdicts on that market, with exit sources added beyond the classic DEX.
+2. **Harden:** independent audit, three keepers from separate organizations, multisig and timelock admin.
+3. **Mainnet pilot:** a failed check alerts the curator, who can pause new borrows through Precept's own pause policy. Liquidations keep working. Live Precept pools cannot be upgraded, so this route is not atomic.
+4. **Atomic integration:** one lender calls `check_borrow` inside its own borrow function, as `DemoLender` does on testnet today.
+
+---
+
 ## Reproducible Build & Test Commands
 
 ```bash
