@@ -6,6 +6,8 @@ export interface BorrowResult {
   kind: "pass" | "fail";
   title: string;
   detail: string;
+  /** TaronError code, when the guard refused the loan. */
+  code?: number;
   txUrl?: string;
 }
 
@@ -24,6 +26,7 @@ function errorResult(err: unknown, fallbackTitle: string): BorrowResult {
     kind: "fail",
     title: dec.code ? `REVERT #${dec.code} (${dec.name})` : `${fallbackTitle} (${dec.name})`,
     detail: dec.message,
+    code: dec.code ?? undefined,
   };
 }
 
@@ -53,7 +56,7 @@ export async function simulateCheckBorrow(
     const sim = await server.simulateTransaction(tx);
     if (rpc.Api.isSimulationError(sim)) {
       const dec = decodeTaronError(sim.error);
-      return { kind: "fail", title: `REVERT #${dec.code ?? "?"} (${dec.name})`, detail: `${dec.message} No balances moved.` };
+      return { kind: "fail", title: `REVERT #${dec.code ?? "?"} (${dec.name})`, detail: `${dec.message} No balances moved.`, code: dec.code ?? undefined };
     }
     return {
       kind: "pass",

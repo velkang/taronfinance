@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { deriveGates } from "./gates";
 import { toUnits } from "./borrowActions";
 import { signingBlockReason } from "./components/BorrowWidget";
 import { CuratorReference } from "./components/CuratorReference";
 import { D8Overview } from "./components/D8Overview";
-import { GateRail } from "./components/GateRail";
 import { formatAge, KeeperSnapshotTable, minFreshBid } from "./components/KeeperSnapshotTable";
 import { Panel2UpgradeLock } from "./components/Panel2UpgradeLock";
 import { SafetySummary } from "./components/SafetySummary";
@@ -33,16 +31,6 @@ describe("TopBar", () => {
       <TopBar currentPath="/" globalPaused walletAddress={null} connecting={false} onConnect={() => {}} onDisconnect={() => {}} />,
     );
     expect(html).toContain("GUARD PAUSED");
-  });
-});
-
-describe("GateRail", () => {
-  it("renders all three pipeline steps with their live labels", () => {
-    const html = renderToStaticMarkup(<GateRail gates={deriveGates(mockStatus, mockBook)} />);
-    expect(html).toContain("G1 Bytecode");
-    expect(html).toContain("6/6 PASS");
-    expect(html).toContain("THIN");
-    expect(html).toContain("borrow()");
   });
 });
 

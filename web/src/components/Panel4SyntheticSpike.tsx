@@ -47,7 +47,7 @@ export function Panel4SyntheticSpike({ status, scenarios }: Panel4Props) {
       tone: "fail",
       code: "#10 / #11",
       body: <>MIN bid depth defeats one rogue keeper spoofing depth; spot divergence trips <strong>#11 PriceDeviationTooHigh</strong>.</>,
-      foot: <span className="muted">Atomic revert · 0 balance drift</span>,
+      foot: <span className="muted">From contract tests · no testnet transaction</span>,
     },
     {
       name: "Stale keeper fail-closed",

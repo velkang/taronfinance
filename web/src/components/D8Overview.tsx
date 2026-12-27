@@ -50,7 +50,7 @@ export function D8Overview({ status, orderbook }: D8OverviewProps) {
     <section className="d8" aria-labelledby="d8-title">
       <div className="section-label">
         <h2 id="d8-title">Four live testnet scenarios</h2>
-        <span className="muted small">Every value below is read from Stellar Testnet on load.</span>
+        <span className="muted small">Status labels are read live from Stellar Testnet. The 100× spike codes (#10/#11) come from contract tests, not a testnet transaction.</span>
       </div>
       <div className="d8-grid">
         {cards.map((c) => (

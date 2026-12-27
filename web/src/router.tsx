@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState, type AnchorHTMLAttributes, type MouseEvent } from "react";
 
 export const APP_ROUTES = [
-  { path: "/", label: "Home", title: "Taron Finance — Atomic Collateral Safety Guard for Stellar Soroban" },
+  { path: "/", label: "Home", title: "TaronFi — Safety checks for crypto loans" },
   { path: "/safety", label: "Safety Check", title: "Safety Check — Taron Finance" },
   { path: "/proofs", label: "Onchain Proofs", title: "Onchain Proofs — Taron Finance" },
-  { path: "/market-depth", label: "Market Depth", title: "Market Depth — Taron Finance" },
-  { path: "/integrate", label: "Integrate", title: "Integrate & Simulator — Taron Finance" },
+  { path: "/market-depth", label: "Live prices", title: "Live prices — Taron Finance" },
+  { path: "/integrate", label: "Try it", title: "Try a test loan — Taron Finance" },
+  { path: "/developers", label: "For developers", title: "For developers — Taron Finance" },
 ] as const;
 
 export type RoutePath = (typeof APP_ROUTES)[number]["path"];
@@ -20,11 +21,29 @@ export function getCurrentPath(): string {
   return normalizePath(window.location.pathname);
 }
 
+/** Splits "/#section" into the page path and the section id. */
+export function splitTarget(to: string): { path: string; hash: string } {
+  const [rawPath, hash = ""] = to.split("#");
+  return { path: normalizePath(rawPath), hash };
+}
+
+/** Scrolls to the section named in the URL, or to the top. Waits a frame so a new page can render. */
+function scrollToLocation(): void {
+  const id = window.location.hash.slice(1);
+  if (!id) {
+    window.scrollTo({ top: 0, behavior: "auto" });
+    return;
+  }
+  window.requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+}
+
 export function navigate(to: string): void {
   if (typeof window === "undefined") return;
-  const target = normalizePath(to);
-  if (normalizePath(window.location.pathname) === target) {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const { path, hash } = splitTarget(to);
+  const target = hash ? `${path}#${hash}` : path;
+  const { pathname, hash: currentHash } = window.location;
+  if (normalizePath(pathname) + currentHash === target) {
+    scrollToLocation();
     return;
   }
   window.history.pushState({}, "", target);
@@ -40,11 +59,12 @@ export function useRoute() {
       setPath(next);
       const match = APP_ROUTES.find((r) => r.path === next);
       document.title = match ? match.title : "Page Not Found — Taron Finance";
-      window.scrollTo({ top: 0, behavior: "auto" });
+      scrollToLocation();
     };
     window.addEventListener("popstate", sync);
     const match = APP_ROUTES.find((r) => r.path === getCurrentPath());
     if (match) document.title = match.title;
+    if (window.location.hash) scrollToLocation();
     return () => window.removeEventListener("popstate", sync);
   }, []);
 

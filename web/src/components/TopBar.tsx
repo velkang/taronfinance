@@ -14,12 +14,20 @@ interface TopBarProps {
 }
 
 export const NAV_ITEMS = [
-  { path: "/", label: "Overview" },
-  { path: "/safety", label: "Safety Check" },
-  { path: "/proofs", label: "Onchain Proofs" },
-  { path: "/market-depth", label: "Market Depth" },
-  { path: "/integrate", label: "Integrate" },
+  { path: "/", label: "Home" },
+  { path: "/integrate", label: "Try it" },
+  { path: "/#how-it-works", label: "How it works" },
+  { path: "/market-depth", label: "Live prices" },
+  { path: "/developers", label: "For developers" },
 ];
+
+const DEVELOPER_PATHS: readonly string[] = ["/developers", "/safety", "/proofs"];
+
+/** Proof pages have no menu item of their own, so they highlight "For developers". */
+export function isNavActive(itemPath: string, currentPath: string): boolean {
+  if (itemPath === "/developers") return DEVELOPER_PATHS.includes(currentPath);
+  return itemPath === currentPath;
+}
 
 function NetworkChip({ ledgerSeq, globalPaused }: { ledgerSeq?: number; globalPaused?: boolean }) {
   return (
@@ -77,8 +85,8 @@ export function TopBar(props: TopBarProps) {
             <Link
               key={item.path}
               to={item.path}
-              className={`nav-link${currentPath === item.path ? " active" : ""}`}
-              aria-current={currentPath === item.path ? "page" : undefined}
+              className={`nav-link${isNavActive(item.path, currentPath) ? " active" : ""}`}
+              aria-current={isNavActive(item.path, currentPath) ? "page" : undefined}
             >
               {item.label}
             </Link>
@@ -107,8 +115,8 @@ export function TopBar(props: TopBarProps) {
             <Link
               key={item.path}
               to={item.path}
-              className={`drawer-link${currentPath === item.path ? " active" : ""}`}
-              aria-current={currentPath === item.path ? "page" : undefined}
+              className={`drawer-link${isNavActive(item.path, currentPath) ? " active" : ""}`}
+              aria-current={isNavActive(item.path, currentPath) ? "page" : undefined}
               onClick={close}
             >
               {item.label}

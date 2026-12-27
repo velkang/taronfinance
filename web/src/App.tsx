@@ -1,10 +1,8 @@
-import { deriveGates } from "./gates";
 import { renderPage } from "./pages";
 import { useRoute } from "./router";
 import { useLiveData } from "./useLiveData";
 import { useWallet } from "./useWallet";
 import { FooterCaveats } from "./components/FooterCaveats";
-import { GateRail } from "./components/GateRail";
 import { NetworkGuardBanner } from "./components/NetworkGuardBanner";
 import { TopBar } from "./components/TopBar";
 
@@ -12,7 +10,6 @@ export function App() {
   const { path } = useRoute();
   const live = useLiveData();
   const wallet = useWallet();
-  const gates = deriveGates(live.status, live.orderbook);
 
   return (
     <>
@@ -27,7 +24,6 @@ export function App() {
           onConnect={wallet.connect}
           onDisconnect={wallet.disconnect}
         />
-        <GateRail gates={gates} />
       </div>
 
       <NetworkGuardBanner networkCheck={wallet.networkCheck} onRecheck={wallet.recheck} />
@@ -47,7 +43,7 @@ export function App() {
         {renderPage(path, { live, wallet })}
       </main>
 
-      <FooterCaveats status={live.status} />
+      <FooterCaveats status={live.status} technical={path !== "/"} />
     </>
   );
 }

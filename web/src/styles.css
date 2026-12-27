@@ -23,7 +23,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 140px; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
 
 body {
   margin: 0;
@@ -121,22 +121,6 @@ dl, dd { margin: 0; }
 .drawer .btn-primary { background: var(--paper); color: var(--ink); }
 .drawer .btn-ghost { background: var(--ink-2); color: var(--paper); }
 
-/* Gate rail: three solid tiles, the pipeline at a glance */
-.rail { background: var(--ink); }
-.rail-inner { display: flex; align-items: stretch; gap: 0; min-height: 48px; padding-left: 0; padding-right: 0; max-width: none; }
-.rail-title { display: flex; align-items: center; padding: 0 20px 0 32px; color: var(--paper); font: 800 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
-.rail-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1; min-width: 0; }
-.rail-step { display: flex; min-width: 0; }
-.rail-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 1; padding: 0 20px; text-decoration: none; white-space: nowrap; font-size: 14px; }
-.rail-link:hover { filter: brightness(0.92); background: inherit; color: inherit; }
-.rail-name, .rail-short { font-weight: 800; letter-spacing: -0.02em; }
-.rail-short { display: none; }
-.rail-state { font: 800 13px/1 var(--font-mono); }
-.rail-step.tone-pass .rail-link { background: var(--green); color: var(--on-green); }
-.rail-step.tone-warn .rail-link { background: var(--amber); color: var(--on-amber); }
-.rail-step.tone-fail .rail-link { background: var(--red); color: var(--on-red); }
-.rail-step.tone-pending .rail-link { background: var(--fog-2); color: var(--ink-2); }
-
 /* ---------- Network mismatch blocker: full-bleed red ---------- */
 .mismatch { background: var(--red); color: var(--on-red); }
 .mismatch-inner { display: flex; align-items: center; gap: 20px; padding-top: 18px; padding-bottom: 18px; }
@@ -171,7 +155,6 @@ dl, dd { margin: 0; }
 /* ---------- Responsive chrome ---------- */
 @media (max-width: 1080px) {
   .nav-link { padding: 8px 8px; font-size: 13px; }
-  .rail-title { display: none; }
 }
 @media (max-width: 920px) {
   .nav { display: none; }
@@ -180,21 +163,16 @@ dl, dd { margin: 0; }
 }
 @media (max-width: 640px) {
   .shell { padding: 0 18px; }
-  .main { padding-top: 32px; gap: 48px; }
+  .main { padding-top: 32px; padding-bottom: 64px; gap: 48px; }
   .stack { gap: 48px; }
   .topbar-actions .net-chip .net-ledger, .hide-xs { display: none; }
   .show-xs { display: inline; }
-  .rail-steps { grid-template-columns: auto auto minmax(0, 1fr); }
-  .rail-link { padding: 0 10px; font-size: 13px; gap: 8px; }
-  .rail-state { font-size: 12px; }
   .topbar-inner { gap: 10px; }
   .topbar-actions { gap: 6px; }
   .brand-name { font-size: 18px; }
   .net-chip { padding: 0 8px; font-size: 10.5px; height: 34px; }
   .topbar-actions .btn-sm { padding: 0 10px; min-height: 34px; }
   .menu-btn { width: 38px; height: 38px; }
-  .rail-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .rail-short { display: inline; }
   .mismatch-inner { flex-wrap: wrap; }
   .footer-grid { grid-template-columns: 1fr; }
 }
