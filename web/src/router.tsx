@@ -8,6 +8,8 @@ export const APP_ROUTES = [
   { path: "/mainnet", label: "Real network", title: "Real network preview — Taron Finance" },
   { path: "/integrate", label: "Try it", title: "Try a test loan — Taron Finance" },
   { path: "/developers", label: "For developers", title: "For developers — Taron Finance" },
+  { path: "/developers/depth", label: "Live depth", title: "Live depth — Taron Finance" },
+  { path: "/developers/code", label: "Integration code", title: "Integration code — Taron Finance" },
 ] as const;
 
 export type RoutePath = (typeof APP_ROUTES)[number]["path"];

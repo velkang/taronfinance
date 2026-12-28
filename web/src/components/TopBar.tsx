@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { shortAddr } from "../api";
+import { isDeveloperPath } from "../developerTabs";
 import { Link } from "../router";
 import { IconX } from "./Icons";
 
@@ -21,11 +22,9 @@ export const NAV_ITEMS = [
   { path: "/developers", label: "For developers" },
 ];
 
-const DEVELOPER_PATHS: readonly string[] = ["/developers", "/safety", "/proofs"];
-
 /** Pages without a menu item of their own highlight the closest one. */
 export function isNavActive(itemPath: string, currentPath: string): boolean {
-  if (itemPath === "/developers") return DEVELOPER_PATHS.includes(currentPath);
+  if (itemPath === "/developers") return isDeveloperPath(currentPath);
   if (itemPath === "/market-depth" && currentPath === "/mainnet") return true;
   return itemPath === currentPath;
 }

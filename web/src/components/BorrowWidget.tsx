@@ -4,7 +4,6 @@ import { simulateCheckBorrow, submitDemoBorrow, toUnits, type BorrowResult } fro
 import { isWaitingCode, plainReason } from "../loanStatus";
 import { useWalletBalances } from "../walletBalance";
 import type { NetworkCheckResult } from "../walletGuard";
-import { IntegrationSnippet } from "./IntegrationSnippet";
 import { ExtLink, Panel } from "./ui";
 import { WalletStrip } from "./WalletStrip";
 
@@ -79,7 +78,7 @@ export function BorrowWidget({ status, walletAddress, networkCheck }: BorrowWidg
   }
 
   return (
-    <div className="split">
+    <div className="loan-form">
       <Panel id="workbench" title="Would this loan go through?">
         <WalletStrip
           key={walletAddress ?? "none"}
@@ -130,7 +129,6 @@ export function BorrowWidget({ status, walletAddress, networkCheck }: BorrowWidg
         {blockReason && <p className="muted small">{blockReason}</p>}
         {result && <ResultNote result={result} />}
       </Panel>
-      <IntegrationSnippet status={status} />
     </div>
   );
 }

@@ -35,7 +35,7 @@ function buildCards(status: StatusResponse | null, orderbook: OrderBookResponse 
       line: "A one-line upgrade revokes approval until re-attested",
     },
     {
-      n: "03", title: "Live depth", to: "/market-depth", value: `$${g.bidDepthDisplay} · ${g.spreadBps ?? "—"} bps`, tone: g.gate2.tone, stamp: g.gate2.label,
+      n: "03", title: "Live depth", to: "/developers/depth", value: `$${g.bidDepthDisplay} · ${g.spreadBps ?? "—"} bps`, tone: g.gate2.tone, stamp: g.gate2.label,
       line: `XLM/USDC ±2% Horizon order book vs ${floorInDollars(status)} floor`, honesty: { text: OFFCHAIN_BADGE, tone: "warn" },
     },
     {

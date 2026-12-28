@@ -1,12 +1,16 @@
 import { useState, type ReactNode } from 'react'
 import type { LiveData } from './useLiveData'
 import type { WalletState } from './useWallet'
+import { isDeveloperPath, type DeveloperPath } from './developerTabs'
 import { Link } from './router'
 import { BorrowWidget } from './components/BorrowWidget'
 import { D8Overview } from './components/D8Overview'
+import { DepthDetails } from './components/DepthDetails'
+import { DeveloperTabs } from './components/DeveloperTabs'
 import { HomePage } from './components/HomePage'
 import { HowItWorks } from './components/HowItWorks'
 import { MainnetPage } from './components/MainnetPreview'
+import { IntegrationGuide } from './components/IntegrationGuide'
 import { KnownLimits } from './components/KnownLimits'
 import { LivePrices } from './components/LivePrices'
 import { PageHeader } from './components/PageHeader'
@@ -70,14 +74,10 @@ function SummaryBlock({
   )
 }
 
-function SafetyPage({ live }: PageProps) {
+function SafetyTab({ live }: { live: LiveData }) {
   const [viewMode, setViewMode] = useState<ViewMode>('user')
   return (
     <>
-      <PageHeader
-        title="Safety check"
-        lead="Live pre-deposit verdicts from Stellar Testnet RPC and Horizon. No wallet required."
-      />
       <SummaryBlock live={live} viewMode={viewMode} setViewMode={setViewMode} />
       <WithStatus live={live}>
         {(s) => (
@@ -92,21 +92,81 @@ function SafetyPage({ live }: PageProps) {
   )
 }
 
-function ProofsPage({ live }: PageProps) {
+function ProofsTab({ live }: { live: LiveData }) {
   return (
-    <>
-      <PageHeader
-        title="Onchain proofs"
-        lead="Recorded testnet transactions link to stellar.expert: negative-transfer lockouts, auth-order traps and a healthy keeper quorum. The price-spike replay comes from contract tests, not a testnet transaction."
-      />
-      <WithStatus live={live}>
-        {(s) => (
+    <WithStatus live={live}>
+      {(s) => (
+        <>
+          <p className="tab-lead">
+            Recorded testnet transactions link to stellar.expert. The price-spike replay comes
+            from contract tests, not a testnet transaction.
+          </p>
           <div className="stack">
             <Panel2UpgradeLock status={s} scenarios={live.scenarios} />
             <Panel4SyntheticSpike status={s} scenarios={live.scenarios} />
           </div>
-        )}
-      </WithStatus>
+        </>
+      )}
+    </WithStatus>
+  )
+}
+
+function DepthTab({ live }: { live: LiveData }) {
+  return (
+    <WithStatus live={live}>
+      {(s) => (
+        <section aria-labelledby="depth-title">
+          <div className="section-label">
+            <h2 id="depth-title">XLM order book on testnet</h2>
+          </div>
+          <p className="tab-lead">
+            Our off-chain keepers read this order book and submit it to the contract. It is not a
+            trustless onchain read.
+          </p>
+          <DepthDetails status={s} orderbook={live.orderbook} />
+        </section>
+      )}
+    </WithStatus>
+  )
+}
+
+function CodeTab({ live }: { live: LiveData }) {
+  return (
+    <WithStatus live={live}>{(s) => <IntegrationGuide status={s} />}</WithStatus>
+  )
+}
+
+function OverviewTab({ live }: { live: LiveData }) {
+  return (
+    <>
+      <D8Overview status={live.status} orderbook={live.orderbook} />
+      <HowItWorks />
+      <KnownLimits />
+    </>
+  )
+}
+
+const DEVELOPER_CONTENT: Record<
+  DeveloperPath,
+  (p: { live: LiveData }) => ReactNode
+> = {
+  '/developers': OverviewTab,
+  '/safety': SafetyTab,
+  '/proofs': ProofsTab,
+  '/developers/depth': DepthTab,
+  '/developers/code': CodeTab,
+}
+
+function DevelopersPage({ live, tab }: { live: LiveData; tab: DeveloperPath }) {
+  const Content = DEVELOPER_CONTENT[tab]
+  return (
+    <>
+      <PageHeader
+        title="For developers"
+        lead="TaronGuard is an atomic Soroban guard for Stellar lending pools. Contracts, error codes, proofs and integration code are all here."
+      />
+      <DeveloperTabs current={tab} />
+      <Content live={live} />
     </>
   )
 }
@@ -145,39 +205,6 @@ function IntegratePage({ live, wallet }: PageProps) {
   )
 }
 
-function DevelopersPage({ live }: PageProps) {
-  return (
-    <>
-      <PageHeader
-        title="For developers"
-        lead="TaronGuard is an atomic Soroban guard for Stellar lending pools. Contracts, error codes, proofs and integration code are all here."
-      />
-      <div className="intro-actions">
-        <Link to="/safety" className="btn btn-primary">
-          Full safety results
-        </Link>
-        <Link to="/proofs" className="btn btn-ghost">
-          Onchain proofs
-        </Link>
-        <Link to="/integrate" className="btn btn-ghost">
-          Integration code
-        </Link>
-        <a
-          href="https://github.com/velkang/taronfinance"
-          target="_blank"
-          rel="noreferrer"
-          className="btn btn-ghost"
-        >
-          GitHub
-        </a>
-      </div>
-      <D8Overview status={live.status} orderbook={live.orderbook} />
-      <HowItWorks />
-      <KnownLimits />
-    </>
-  )
-}
-
 function NotFound({ path }: { path: string }) {
   return (
     <div className="not-found">
@@ -198,15 +225,13 @@ function NotFound({ path }: { path: string }) {
 
 const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   '/': HomePage,
-  '/safety': SafetyPage,
-  '/proofs': ProofsPage,
   '/market-depth': DepthPage,
   '/mainnet': MainnetPage,
   '/integrate': IntegratePage,
-  '/developers': DevelopersPage,
 }
 
 export function renderPage(path: string, props: PageProps): ReactNode {
+  if (isDeveloperPath(path)) return <DevelopersPage live={props.live} tab={path} />
   const Page = PAGES[path]
   return Page ? <Page {...props} /> : <NotFound path={path} />
 }

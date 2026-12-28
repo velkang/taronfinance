@@ -232,8 +232,8 @@ export function SafetySummary(props: SafetySummaryProps) {
 
       <div className="verdict-foot">
         <NotXNotY />
-        <Link to="/integrate" className="btn btn-primary">
-          Simulate check_borrow
+        <Link to="/developers/code" className="btn btn-primary">
+          See the integration code
         </Link>
       </div>
     </section>

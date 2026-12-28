@@ -1,7 +1,7 @@
 import { fmtScaled, wholeDollars, type OrderBookResponse, type StatusResponse } from "../api";
 import { ageInWords, floorInDollars, priceTrust, xlmReports } from "../priceTrust";
 import { Link } from "../router";
-import { KeeperSnapshotTable } from "./KeeperSnapshotTable";
+import { DepthDetails } from "./DepthDetails";
 
 interface LivePricesProps {
   status: StatusResponse;
@@ -63,24 +63,6 @@ function Reporters({ status }: { status: StatusResponse }) {
   );
 }
 
-function TechnicalDetails({ status, orderbook }: LivePricesProps) {
-  const { reports, maxAge } = xlmReports(status);
-  return (
-    <details className="disclosure">
-      <summary>Technical details</summary>
-      {orderbook && (
-        <dl className="meta-row">
-          <div><dt>Live spread</dt><dd className="mono">{orderbook.spreadBps} bps</dd></div>
-          <div><dt>Best bid / ask</dt><dd className="mono">${fmtScaled(orderbook.bestBid1e14, 14, 4)} / ${fmtScaled(orderbook.bestAsk1e14, 14, 4)}</dd></div>
-          <div><dt>±{orderbook.bandBps / 100}% bid / ask depth</dt><dd className="mono">${fmtScaled(orderbook.bidDepthQuote, 7, 2)} / ${fmtScaled(orderbook.askDepthQuote, 7, 2)}</dd></div>
-          <div><dt>Dust levels ignored</dt><dd className="mono">{orderbook.filteredDustLevels}</dd></div>
-        </dl>
-      )}
-      <KeeperSnapshotTable snapshots={reports} maxAge={maxAge} assetLabel="Native XLM SAC" />
-    </details>
-  );
-}
-
 export function LivePrices({ status, orderbook }: LivePricesProps) {
   const trust = priceTrust(status, orderbook);
   return (
@@ -106,7 +88,10 @@ export function LivePrices({ status, orderbook }: LivePricesProps) {
       <div className="intro-actions">
         <Link to="/mainnet" className="btn btn-primary">See tokens on the real network</Link>
       </div>
-      <TechnicalDetails status={status} orderbook={orderbook} />
+      <details className="disclosure">
+        <summary>Technical details</summary>
+        <DepthDetails status={status} orderbook={orderbook} />
+      </details>
     </>
   );
 }
