@@ -1,6 +1,7 @@
 import { Address, nativeToScVal } from "@stellar/stellar-sdk";
 import { computeOrderBookDepth, type HorizonOrderBook } from "../../watcher-cli/src/orderbook";
 import { runCronTick, type CronEnv } from "./cron";
+import { buildMainnetPreview } from "./mainnet";
 import {
   TARON_ERROR_NAMES,
   getLedgerClock,
@@ -166,6 +167,17 @@ async function handleOrderBook(env: WorkerEnv, fetchImpl: typeof fetch): Promise
   });
 }
 
+async function handleMainnet(fetchImpl: typeof fetch): Promise<Response> {
+  try {
+    const preview = await buildMainnetPreview(fetchImpl);
+    const complete = preview.tokens.every((t) => t.verdict !== "unavailable");
+    return jsonResponse(preview, 200, complete ? 60 : 10);
+  } catch (error) {
+    console.error("mainnet_preview_failed", error instanceof Error ? error.message : String(error));
+    return jsonResponse({ error: "Mainnet data is unavailable right now." }, 502, 0);
+  }
+}
+
 export async function handleApiRequest(
   request: Request,
   env: WorkerEnv,
@@ -188,6 +200,9 @@ export async function handleApiRequest(
     if (url.pathname === "/api/orderbook") {
       return await handleOrderBook(env, fetchImpl);
     }
+    if (url.pathname === "/api/mainnet") {
+      return await handleMainnet(fetchImpl);
+    }
     if (url.pathname === "/api/scenarios") {
       return jsonResponse(buildScenariosManifest(), 200, 60);
     }
@@ -205,7 +220,8 @@ export default {
   async fetch(request: Request, env: WorkerEnv, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/")) {
-      const cacheKey = new Request(url.toString(), { method: "GET" });
+      // No route reads query parameters, so ignore them: "?x=1" must not bypass the cache.
+      const cacheKey = new Request(`${url.origin}${url.pathname}`, { method: "GET" });
       const cache = typeof caches !== "undefined" ? caches.default : null;
       if (cache && request.method === "GET") {
         const hit = await cache.match(cacheKey);
