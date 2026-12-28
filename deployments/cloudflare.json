@@ -1,9 +1,9 @@
 {
-  "url": "https://taronfi.velikanghost.workers.dev",
+  "url": "https://taronfi.velkan.xyz",
   "workerName": "taronfi",
-  "versionId": "cef7ebbb-7ae2-40f1-ae3f-f5b94ece83e3",
+  "versionId": "4a5b3eac-de48-44f7-a414-251ca58bb5ef",
   "cronSchedule": "*/2 * * * *",
   "signingPath": "A",
   "deployCli": "wrangler 4.176.0 (pnpm@11.1.0)",
-  "deployedAt": "2026-12-21T14:10:35Z"
+  "deployedAt": "2026-12-28T14:12:00Z"
 }

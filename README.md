@@ -2,7 +2,7 @@
 
 **Fake prices shouldn't unlock real loans.** TaronFi (Taron Finance) is a safety check for crypto lending apps on Stellar. It checks a token right before a loan. If a check fails, no money moves.
 
-**[Try the live site](https://taronfi.velikanghost.workers.dev)**. You don't need a wallet to look around.
+**[Try the live site](https://taronfi.velkan.xyz)**. You don't need a wallet to look around.
 
 *Test network only. No real money. Not audited. Built for Stellar Hacks: Full Orbit.*
 
@@ -22,7 +22,8 @@ Lending apps add TaronFi to their loan process, so borrowers and depositors don'
 ## What works today
 
 - The checks and a small demo lending app run on Stellar's test network. No real lending app uses TaronFi yet.
-- The home page has simulations of an attack and a loan. The safety check page shows live test network results. There, the demo loan is usually paused because its price data expires after five minutes and isn't refreshed automatically.
+- The home page has simulations of an attack and a loan. The safety check page shows live test network results. Anyone with a test wallet can get free demo tokens and take a loan on the [Try it](https://taronfi.velkan.xyz/integrate) page.
+- The demo token, yUSDC, is ours, and we make up its buyer numbers every two minutes so test loans keep working. XLM uses the real test network order book.
 - Our contract tests replay a 100× price jump like the YieldBlox one, and the loan is refused. We haven't run that case as a test network transaction.
 - The data on real buyers comes from three off-chain reporters, and at least two must report. We run all three for this demo, so you're trusting us for now.
 
@@ -48,7 +49,7 @@ pnpm install && pnpm run demo
 
 > **Scope Note:** The combined `~$10.12M–$11.09M` figure used in this repo covers `R-XLM-001` + `R-XLM-013`. **`R-XLM-012` (CometDEX `$717.5K`) is excluded** because it is an AMM math bug outside TaronFi's two gates. Not a Blend fork, not an audit certificate.
 
-**Live API:** [`/api/status`](https://taronfi.velikanghost.workers.dev/api/status) · [`/api/orderbook`](https://taronfi.velikanghost.workers.dev/api/orderbook) · [`/api/scenarios`](https://taronfi.velikanghost.workers.dev/api/scenarios)
+**Live API:** [`/api/status`](https://taronfi.velkan.xyz/api/status) · [`/api/orderbook`](https://taronfi.velkan.xyz/api/orderbook) · [`/api/scenarios`](https://taronfi.velkan.xyz/api/scenarios)
 
 ---
 
@@ -63,6 +64,7 @@ All contracts deployed and verified on **Stellar Testnet** (`2026-12-19`, `sorob
 | `yusdc_fixture`      | [`CAVJIJZOZ6BKFXUS5D6KZ4L26VG7DQFAR3ZLSZ4NUWKPKPO6WLOOY3RQ`](https://stellar.expert/explorer/testnet/contract/CAVJIJZOZ6BKFXUS5D6KZ4L26VG7DQFAR3ZLSZ4NUWKPKPO6WLOOY3RQ) | Upgrades `bad` → `patched` → `v2` (distinct WASM hashes below)            |
 | `auth_first_fixture` | [`CDCKX7BSNQRZTEOBTLLFXK3S3DSSJYK5PTG7DGF5JZB2XY4YTOYEVLMC`](https://stellar.expert/explorer/testnet/contract/CDCKX7BSNQRZTEOBTLLFXK3S3DSSJYK5PTG7DGF5JZB2XY4YTOYEVLMC) | Calls `require_auth()` before checking `amount < 0` → `#14`               |
 | `mock_pool`          | [`CAE3BC4LDR7VABQAGDXWK23AOLALSTGZQAGEIQTHQ3CZB5LCNHU4DOLR`](https://stellar.expert/explorer/testnet/contract/CAE3BC4LDR7VABQAGDXWK23AOLALSTGZQAGEIQTHQ3CZB5LCNHU4DOLR) | Optional Soroban reserve-depth fixture (`CAP-78` TTL)                     |
+| `test_faucet`        | [`CCR62GN4MHDWDPLA5K76VNFYOXDC23M2XV7RYKGW6UBSFKAQTMPERDOZ`](https://stellar.expert/explorer/testnet/contract/CCR62GN4MHDWDPLA5K76VNFYOXDC23M2XV7RYKGW6UBSFKAQTMPERDOZ) | Added `2026-12-28` · `100` yUSDC per address per day                      |
 | Circle `USDC` SAC    | [`CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) | Canonical Gate 1 SAC baseline (NOT Blend `USDC`)                          |
 | Native `XLM` SAC     | [`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`](https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC) | Scenario 3 collateral & `DemoLender` debt token                           |
 | Reflector CEX/DEX    | [`CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63`](https://stellar.expert/explorer/testnet/contract/CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63) | SEP-40 primary oracle, `decimals() = 14` (NOT expiring DEX)               |
@@ -78,6 +80,7 @@ All contracts deployed and verified on **Stellar Testnet** (`2026-12-19`, `sorob
 | **2d — `auth_first_fixture`**        | `AuthBeforeAmountOrHostError`, reverts `#14`       | [`50a68044…838e`](https://stellar.expert/explorer/testnet/tx/50a680442b03d5a74aa932b37d1e129d1b07600e87e61f4242cd8a3a31cd838e)                                                                                                                                  |
 | **3 — Native `XLM` SAC Baseline**    | `StellarAsset`, `6/6` `#8 PASS`                    | [`f6a6fb92…28a1`](https://stellar.expert/explorer/testnet/tx/f6a6fb92cfa2eab36e0e42dd6c52227609861a9ce87d3d07d0c809bc2e5628a1)                                                                                                                                  |
 | **4 — `2-of-3` Keeper Quorum**       | Healthy `approved: true` (K1 + K2 snapshots)       | [`55b8eabb…98dd`](https://stellar.expert/explorer/testnet/tx/55b8eabbd24d33fe5829bf72639f1ae7402038d167d2a1f084372e3c3aa098dd) · [`63cf4c37…9974`](https://stellar.expert/explorer/testnet/tx/63cf4c370cb494692714c13da5099f55d0f043021193fe736c82c5fc66b39974) |
+| **5 — Wallet-Signed Loan**           | `borrow` approved: `100` yUSDC in, `10` XLM out    | [`698af110…54a2`](https://stellar.expert/explorer/testnet/tx/698af11099354af0cbc03546ad74cbd83408a87fdcf0d2aca72e1efc970554a2) |
 
 Full archive: [`deployments/testnet.json`](deployments/testnet.json) · [`evidence/p0_tx_hashes.json`](evidence/p0_tx_hashes.json).
 
