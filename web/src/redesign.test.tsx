@@ -19,12 +19,12 @@ const TESTNET = "Test SDF Network ; September 2015";
 const MAINNET = "Public Global Stellar Network ; September 2015";
 
 describe("TopBar", () => {
-  it("shows the TESTNET ONLY pill, live ledger and Connect Wallet when logged out", () => {
+  it("shows the TESTNET ONLY pill and Connect Wallet when logged out", () => {
     const html = renderToStaticMarkup(
-      <TopBar currentPath="/" ledgerSeq={6333689} walletAddress={null} connecting={false} onConnect={() => {}} onDisconnect={() => {}} />,
+      <TopBar currentPath="/" walletAddress={null} connecting={false} onConnect={() => {}} onDisconnect={() => {}} />,
     );
     expect(html).toContain("TESTNET ONLY");
-    expect(html).toContain("#6,333,689");
+    expect(html).not.toMatch(/#\d/);
     expect(html).toContain("Connect Wallet");
     expect(html).toContain('aria-current="page"');
   });

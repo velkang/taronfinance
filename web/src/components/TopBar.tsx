@@ -7,7 +7,6 @@ import { LogoMark } from "./LogoMark";
 
 interface TopBarProps {
   currentPath: string;
-  ledgerSeq?: number;
   globalPaused?: boolean;
   walletAddress: string | null;
   connecting: boolean;
@@ -30,11 +29,10 @@ export function isNavActive(itemPath: string, currentPath: string): boolean {
   return itemPath === currentPath;
 }
 
-function NetworkChip({ ledgerSeq, globalPaused }: { ledgerSeq?: number; globalPaused?: boolean }) {
+function NetworkChip({ globalPaused }: { globalPaused?: boolean }) {
   return (
     <span className={`net-chip${globalPaused ? " paused" : ""}`}>
-      <span>{globalPaused ? "GUARD PAUSED" : "TESTNET ONLY"}</span>
-      {ledgerSeq ? <span className="mono net-ledger">#{ledgerSeq.toLocaleString("en-US")}</span> : null}
+      {globalPaused ? "GUARD PAUSED" : "TESTNET ONLY"}
     </span>
   );
 }
@@ -50,7 +48,7 @@ function MenuIcon() {
 }
 
 export function TopBar(props: TopBarProps) {
-  const { currentPath, ledgerSeq, globalPaused, walletAddress, connecting, onConnect, onDisconnect } = props;
+  const { currentPath, globalPaused, walletAddress, connecting, onConnect, onDisconnect } = props;
   const [menuOpen, setMenuOpen] = useState(false);
   const close = () => setMenuOpen(false);
 
@@ -95,7 +93,7 @@ export function TopBar(props: TopBarProps) {
         </nav>
 
         <div className="topbar-actions">
-          <NetworkChip ledgerSeq={ledgerSeq} globalPaused={globalPaused} />
+          <NetworkChip globalPaused={globalPaused} />
           {walletControl}
           <button
             type="button"
@@ -124,7 +122,7 @@ export function TopBar(props: TopBarProps) {
             </Link>
           ))}
           <div className="drawer-meta">
-            <NetworkChip ledgerSeq={ledgerSeq} globalPaused={globalPaused} />
+            <NetworkChip globalPaused={globalPaused} />
             <button
               type="button"
               className={`btn btn-block ${walletAddress ? "btn-ghost" : "btn-primary"}`}

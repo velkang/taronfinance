@@ -17,7 +17,6 @@ export function App() {
       <div className="chrome">
         <TopBar
           currentPath={path}
-          ledgerSeq={live.status?.ledgerSeq}
           globalPaused={live.status?.globalConfig.paused}
           walletAddress={wallet.address}
           connecting={wallet.connecting}
