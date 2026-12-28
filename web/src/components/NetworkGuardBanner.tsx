@@ -12,7 +12,7 @@ export function NetworkGuardBanner({ networkCheck, onRecheck }: NetworkGuardBann
     <div className="mismatch" role="alert" data-testid="network-mismatch-banner">
       <div className="shell mismatch-inner">
         <div className="mismatch-copy">
-          <strong>Wrong network — switch Freighter to Stellar Testnet.</strong>
+          <strong>Wrong network — switch your wallet to Stellar Testnet.</strong>
           <span>
             All signing is blocked. Expected <code>Test SDF Network ; September 2015</code>
             {networkCheck.networkPassphrase ? ` — wallet reports "${networkCheck.networkPassphrase}"` : ""}.

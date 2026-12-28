@@ -48,12 +48,12 @@ describe("Dashboard honesty badges & caveats (AC-13, AC-14)", () => {
           ok: false,
           mismatch: true,
           networkPassphrase: "Public Global Stellar Network ; September 2015",
-          reason: "Wrong network — switch Freighter to Stellar Testnet",
+          reason: "Wrong network — switch your wallet to Stellar Testnet",
         }}
         onRecheck={() => {}}
       />,
     );
-    expect(html).toContain("Wrong network — switch Freighter to Stellar Testnet");
+    expect(html).toContain("Wrong network — switch your wallet to Stellar Testnet");
     expect(html).toContain("network-mismatch-banner");
   });
 });

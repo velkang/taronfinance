@@ -3,6 +3,7 @@ import { Networks } from "@creit.tech/stellar-wallets-kit/types";
 import { defaultModules } from "@creit.tech/stellar-wallets-kit/modules/utils";
 import {
   TESTNET_PASSPHRASE,
+  supportsTestnetCheck,
   verifyTestnetPassphrase,
   type NetworkCheckResult,
 } from "./walletGuard";
@@ -16,7 +17,7 @@ export function ensureWalletKitInit(): void {
   if (!initialized) {
     StellarWalletsKit.init({
       network: PINNED_WALLET_NETWORK,
-      modules: defaultModules(),
+      modules: defaultModules({ filterBy: supportsTestnetCheck }),
     });
     initialized = true;
   }
@@ -45,7 +46,7 @@ export async function recheckWalletNetwork(): Promise<NetworkCheckResult> {
 export async function signTestnetXdr(xdr: string, address: string): Promise<string> {
   const check = await recheckWalletNetwork();
   if (!check.ok || check.mismatch) {
-    throw new Error(check.reason ?? "Wrong network — switch Freighter to Stellar Testnet");
+    throw new Error(check.reason ?? "Wrong network — switch your wallet to Stellar Testnet");
   }
   const { signedTxXdr } = await StellarWalletsKit.signTransaction(xdr, {
     address,

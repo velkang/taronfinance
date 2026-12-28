@@ -74,7 +74,7 @@ const CONFIRM_ATTEMPTS = 20;
 export function friendlyTxError(raw: string): string | null {
   if (/Error\(Contract,\s*#101\)/.test(raw)) return "You can only do this once a day. Try again tomorrow.";
   if (/Error\(Contract,\s*#102\)/.test(raw)) return "Our test tokens have run out. You can still check loans without them.";
-  if (/account not found/i.test(raw)) return "This wallet isn't set up on the test network yet. Fund it with Friendbot in Freighter, then try again.";
+  if (/account not found/i.test(raw)) return "This wallet isn't set up on the test network yet. Fund it with Friendbot in your wallet, then try again.";
   return null;
 }
 

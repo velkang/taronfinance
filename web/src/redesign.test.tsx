@@ -108,9 +108,9 @@ describe("Borrow widget guards (AC-14)", () => {
   it("blocks signing when disconnected, on Mainnet, or with non-DemoLender collateral", () => {
     const ok = { ok: true, mismatch: false, networkPassphrase: TESTNET };
     const bad = { ok: false, mismatch: true, networkPassphrase: MAINNET };
-    expect(signingBlockReason(null, null, true)).toMatch(/Connect a Testnet wallet/);
-    expect(signingBlockReason("GABC", bad, true)).toMatch(/switch Freighter to Stellar Testnet/);
-    expect(signingBlockReason("GABC", null, true)).toMatch(/switch Freighter/);
+    expect(signingBlockReason(null, null, true)).toMatch(/Varial \(formerly Freighter\)/);
+    expect(signingBlockReason("GABC", bad, true)).toMatch(/switch your wallet to Stellar Testnet/);
+    expect(signingBlockReason("GABC", null, true)).toMatch(/switch your wallet/);
     expect(signingBlockReason("GABC", ok, false)).toMatch(/yUSDC collateral/);
     expect(signingBlockReason("GABC", ok, true)).toBeNull();
   });

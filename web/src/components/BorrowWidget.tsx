@@ -20,8 +20,8 @@ export function signingBlockReason(
   isDemoLenderCollateral: boolean,
 ): string | null {
   if (!isDemoLenderCollateral) return "Test loans only work with yUSDC collateral. You can still check a loan for any token here.";
-  if (!walletAddress) return "Connect a Testnet wallet at the top to take the test loan. Checking a loan needs no wallet.";
-  if (!networkCheck || networkCheck.mismatch) return "Signing blocked — switch Freighter to Stellar Testnet.";
+  if (!walletAddress) return "Checking a loan needs no wallet. To take the test loan, connect one that works on Stellar's test network, like Varial (formerly Freighter). MetaMask doesn't yet.";
+  if (!networkCheck || networkCheck.mismatch) return "Signing blocked — switch your wallet to Stellar Testnet.";
   return null;
 }
 

@@ -4,6 +4,16 @@
  */
 export const TESTNET_PASSPHRASE = "Test SDF Network ; September 2015";
 
+/**
+ * Wallets that can't pass the check below. MetaMask is mainnet-only for Stellar, and the
+ * others can't tell a site which network they're on, so offering them is a dead end.
+ */
+const WALLETS_WITHOUT_TESTNET_CHECK: readonly string[] = ["metamask", "albedo", "xbull", "lobstr", "hana", "rabet", "onekey"];
+
+export function supportsTestnetCheck(wallet: { productId: string }): boolean {
+  return !WALLETS_WITHOUT_TESTNET_CHECK.includes(wallet.productId.toLowerCase());
+}
+
 export interface NetworkCheckResult {
   ok: boolean;
   networkPassphrase: string;
@@ -20,7 +30,7 @@ export function verifyTestnetPassphrase(
       ok: false,
       networkPassphrase: "",
       mismatch: true,
-      reason: "Wallet did not report a network passphrase — switch Freighter to Stellar Testnet.",
+      reason: "Wallet did not report a network passphrase — switch your wallet to Stellar Testnet.",
     };
   }
   if (normalized !== TESTNET_PASSPHRASE) {
@@ -28,7 +38,7 @@ export function verifyTestnetPassphrase(
       ok: false,
       networkPassphrase: normalized,
       mismatch: true,
-      reason: "Wrong network — switch Freighter to Stellar Testnet",
+      reason: "Wrong network — switch your wallet to Stellar Testnet",
     };
   }
   return {
