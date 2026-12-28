@@ -45,9 +45,15 @@ describe("Developer tabs", () => {
     }
   });
 
-  it("keeps the spike honesty note and moves the code off Try it", () => {
+  it("keeps the spike honesty note on the proofs tab", () => {
     expect(page("/proofs")).toContain("contract tests, not a testnet transaction");
-    expect(page("/integrate")).not.toContain("contractimport");
+  });
+
+  it("shows the same code on Try it, linking to the full steps", () => {
+    const tryIt = page("/integrate");
+    expect(tryIt).toContain("contractimport");
+    expect(tryIt).toContain('href="/developers/code"');
+    expect(tryIt).not.toContain("probe_and_attest");
     expect(page("/developers/code")).toContain("contractimport");
   });
 
