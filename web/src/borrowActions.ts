@@ -1,6 +1,7 @@
-import { Address, Contract, Networks, TransactionBuilder, nativeToScVal, rpc, scValToNative, type Account, type xdr } from "@stellar/stellar-sdk";
+import { Address, Contract, Networks, TransactionBuilder, nativeToScVal, rpc, type Account, type xdr } from "@stellar/stellar-sdk";
 import type { StatusResponse } from "./api";
 import { decodeTaronError } from "./errors";
+import { readTokenBalance } from "./walletBalance";
 
 export interface BorrowResult {
   kind: "pass" | "fail";
@@ -111,19 +112,12 @@ function outcomeResult(outcome: rpc.Api.GetTransactionStatus, txUrl: string, tit
     : { kind: "fail", title: "Not confirmed yet", detail: "The network is slow right now. Open the link to see the result.", txUrl };
 }
 
-async function tokenBalance(server: rpc.Server, wallet: string, token: string): Promise<bigint> {
-  const op = new Contract(token).call("balance", new Address(wallet).toScVal());
-  const sim = await server.simulateTransaction(buildCall(await server.getAccount(wallet), op));
-  if (!rpc.Api.isSimulationSuccess(sim) || !sim.result) throw new Error("Couldn't read your yUSDC balance. Please try again.");
-  return BigInt(scValToNative(sim.result.retval));
-}
-
 export async function claimTestTokens(status: StatusResponse, wallet: string): Promise<BorrowResult> {
   try {
     if (!status.contracts.testFaucet) throw new Error("Test tokens aren't available yet.");
     const op = new Contract(status.contracts.testFaucet).call("claim", new Address(wallet).toScVal());
     const { outcome, txUrl } = await signAndConfirm(new rpc.Server(status.rpcUrl), status, wallet, op);
-    return outcomeResult(outcome, txUrl, "You have 100 more yUSDC", "You can now take the test loan above.");
+    return outcomeResult(outcome, txUrl, "You have 100 more yUSDC", "You can now take the test loan below.");
   } catch (err) {
     return txError(err, "No tokens were sent");
   }
@@ -138,7 +132,7 @@ export async function submitDemoBorrow(
   try {
     const server = new rpc.Server(status.rpcUrl);
     // The token's own "balance too low" error is also #10, so check here instead of misreading it.
-    if ((await tokenBalance(server, walletAddress, status.contracts.yusdcFixture)) < collateral) {
+    if ((await readTokenBalance(server, walletAddress, status.contracts.yusdcFixture)) < collateral) {
       return { kind: "fail", title: "Not enough yUSDC", detail: "Your wallet has less yUSDC than you want to hand over. Nothing was sent." };
     }
     const op = new Contract(status.contracts.demoLender).call(

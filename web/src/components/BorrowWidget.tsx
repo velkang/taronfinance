@@ -2,10 +2,11 @@ import { useState } from "react";
 import type { StatusResponse } from "../api";
 import { simulateCheckBorrow, submitDemoBorrow, toUnits, type BorrowResult } from "../borrowActions";
 import { isWaitingCode, plainReason } from "../loanStatus";
+import { useWalletBalances } from "../walletBalance";
 import type { NetworkCheckResult } from "../walletGuard";
 import { IntegrationSnippet } from "./IntegrationSnippet";
-import { TestTokenFaucet } from "./TestTokenFaucet";
 import { ExtLink, Panel } from "./ui";
+import { WalletStrip } from "./WalletStrip";
 
 interface BorrowWidgetProps {
   status: StatusResponse;
@@ -20,7 +21,7 @@ export function signingBlockReason(
   isDemoLenderCollateral: boolean,
 ): string | null {
   if (!isDemoLenderCollateral) return "Test loans only work with yUSDC collateral. You can still check a loan for any token here.";
-  if (!walletAddress) return "Checking a loan needs no wallet. To take the test loan, connect one that works on Stellar's test network, like Varial (formerly Freighter). MetaMask doesn't yet.";
+  if (!walletAddress) return "Checking a loan needs no wallet. To take the test loan, connect one that works on Stellar's test network, like Varial (formerly Freighter). You can get free test tokens once connected. MetaMask doesn't yet.";
   if (!networkCheck || networkCheck.mismatch) return "Signing blocked — switch your wallet to Stellar Testnet.";
   return null;
 }
@@ -53,6 +54,8 @@ export function BorrowWidget({ status, walletAddress, networkCheck }: BorrowWidg
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<BorrowResult | null>(null);
 
+  const { balances, reload } = useWalletBalances(status, walletAddress);
+
   const blockReason = signingBlockReason(walletAddress, networkCheck, token === status.contracts.yusdcFixture);
 
   async function run(kind: "simulate" | "borrow") {
@@ -72,11 +75,21 @@ export function BorrowWidget({ status, walletAddress, networkCheck }: BorrowWidg
           : { kind: "fail" as const, title: "Signing blocked", detail: blockReason ?? "" };
     setResult(res);
     setBusy(false);
+    if (kind === "borrow") reload();
   }
 
   return (
     <div className="split">
       <Panel id="workbench" title="Would this loan go through?">
+        <WalletStrip
+          key={walletAddress ?? "none"}
+          status={status}
+          walletAddress={walletAddress}
+          networkCheck={networkCheck}
+          balances={balances}
+          needed={token === status.contracts.yusdcFixture ? toUnits(collateral, 1) : null}
+          onChanged={reload}
+        />
         <p className="panel-lead">
           Choose what you'd hand over and how much you'd borrow, then check it. To take out the test
           loan for real on the test network, connect a wallet first. It
@@ -116,7 +129,6 @@ export function BorrowWidget({ status, walletAddress, networkCheck }: BorrowWidg
         </div>
         {blockReason && <p className="muted small">{blockReason}</p>}
         {result && <ResultNote result={result} />}
-        <TestTokenFaucet status={status} walletAddress={walletAddress} networkCheck={networkCheck} />
       </Panel>
       <IntegrationSnippet status={status} />
     </div>
