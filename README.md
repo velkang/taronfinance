@@ -99,9 +99,10 @@ Verified wall-clock runtime: **`~3.65 s`** (writes [`evidence/last_run.json`](ev
 
 ## Architecture & What It Is / Is Not
 
-- **Contracts (`contracts/`):** `taron_guard`, `demo_lender`, `yusdc_fixture`, `auth_first_fixture`, `mock_pool` (plus prototype `taron_proto`).
+- **Contracts (`contracts/`):** `taron_guard`, `demo_lender`, `yusdc_fixture`, `auth_first_fixture`, `mock_pool`, `test_faucet` (plus prototype `taron_proto`).
 - **Off-chain Watcher (`watcher-cli/`):** Pure integer/rational `±2%` Horizon `/order_book` module (`bids[].amount` is already in `counter` USDC; `asks[].amount` is in `base` XLM × `price_r.n/d`), RPC `getLatestLedger.result.closeTime` (never `Date.now()`), zero `queryEvents`.
 - **Cloudflare Workers + Static Assets + Cron (`worker/`, `wrangler.jsonc`):** Built with **Vite 7** (`web/dist/`) + **`wrangler` (`4.176.0`)**. `@stellar/stellar-sdk` `17.5.0` Ed25519 signing verified live inside **`workerd 2026-12-16`**.
+- **Test loans for everyone:** `test_faucet` gives any testnet wallet 100 yUSDC a day. yUSDC is a demo token, so the cron submits a **synthetic, fixed $60,000 depth** for it at Reflector's USDC price. XLM snapshots use the live testnet order book.
 - **Interactive Dashboard (`web/`):** Read-only **"Check Before You Deposit"** pre-deposit check for everyday DeFi users + pool curator/integrator view + all 4 scenario panels + `@creit.tech/stellar-wallets-kit` **`2.8.0`** explicitly pinned to `Networks.TESTNET` with blocking red mismatch banner.
 
 | What TaronFi IS                                                                                                                         | What TaronFi is NOT                                                                   |

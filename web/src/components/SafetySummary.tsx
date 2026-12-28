@@ -68,7 +68,7 @@ function buildRows(
     },
     {
       name: 'yUSDC demo market',
-      sub: 'Synthetic replay market · 2-of-3 keeper quorum',
+      sub: 'Demo token · we make up its buyer numbers so you can try a loan',
       metric:
         g.borrow.tone === 'pass'
           ? 'Quorum fresh & aligned'

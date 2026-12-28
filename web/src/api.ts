@@ -56,6 +56,8 @@ export interface StatusResponse {
     circleUsdcSac: string;
     nativeXlmSac: string;
     reflectorCexDex: string;
+    /** Missing until the faucet contract is deployed. */
+    testFaucet?: string;
   };
   wasmHashes: {
     yusdcBad: string;

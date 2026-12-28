@@ -12,6 +12,11 @@ export function KnownLimits() {
           upgrade; it is safe only for checking a callee immediately before invocation.
         </p>
         <p>
+          <strong>Synthetic yUSDC market:</strong> every 2 minutes our keepers submit a fixed $60,000 depth for the
+          yUSDC demo token, at Reflector's USDC price, so test loans stay available. No real order book is behind it.
+          XLM snapshots use the live testnet order book.
+        </p>
+        <p>
           <strong>Trust boundaries:</strong> Single-org demo keepers in P0; classic SDEX{" "}
           <code>/order_book</code> depth is an off-chain keeper snapshot (not a trustless onchain
           read). <code>R-XLM-012</code> (CometDEX $717.5K) is excluded from the headline

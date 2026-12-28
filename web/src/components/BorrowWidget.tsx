@@ -4,6 +4,7 @@ import { simulateCheckBorrow, submitDemoBorrow, toUnits, type BorrowResult } fro
 import { isWaitingCode, plainReason } from "../loanStatus";
 import type { NetworkCheckResult } from "../walletGuard";
 import { IntegrationSnippet } from "./IntegrationSnippet";
+import { TestTokenFaucet } from "./TestTokenFaucet";
 import { ExtLink, Panel } from "./ui";
 
 interface BorrowWidgetProps {
@@ -25,7 +26,7 @@ export function signingBlockReason(
 }
 
 function plainResult(result: BorrowResult): string | null {
-  if (result.txUrl) return "Your test loan was sent.";
+  if (result.txUrl) return null;
   if (result.kind === "pass") return "Yes, this loan would go through.";
   if (result.code === undefined) return null;
   return isWaitingCode(result.code) ? plainReason(result.code) : `Loan refused. ${plainReason(result.code)}`;
@@ -81,6 +82,11 @@ export function BorrowWidget({ status, walletAddress, networkCheck }: BorrowWidg
           loan for real on the test network, connect a wallet first. It
           pays out in test XLM.
         </p>
+        {token === status.contracts.yusdcFixture && (
+          <p className="muted small">
+            yUSDC is our demo token. We make up its buyer numbers so you can try a loan. The XLM numbers are real test-market data.
+          </p>
+        )}
         <div className="form-grid">
           <label className="field full">
             <span>Token you hand over</span>
@@ -110,6 +116,7 @@ export function BorrowWidget({ status, walletAddress, networkCheck }: BorrowWidg
         </div>
         {blockReason && <p className="muted small">{blockReason}</p>}
         {result && <ResultNote result={result} />}
+        <TestTokenFaucet status={status} walletAddress={walletAddress} networkCheck={networkCheck} />
       </Panel>
       <IntegrationSnippet status={status} />
     </div>
