@@ -1,16 +1,54 @@
-# Taron Finance (`TaronFi`)
+# TaronFi
 
-**Atomic collateral safety guard for Stellar Soroban lending markets — built for Stellar Hacks: Full Orbit (`TESTNET ONLY`).**
+**Fake prices shouldn't unlock real loans.** TaronFi (Taron Finance) is a safety check for crypto lending apps on Stellar. It checks a token right before a loan. If a check fails, no money moves.
 
-- **Live Dashboard (read-only, no wallet needed):** [`https://taronfi.velikanghost.workers.dev`](https://taronfi.velikanghost.workers.dev)
-- **Live API:** [`/api/status`](https://taronfi.velikanghost.workers.dev/api/status) · [`/api/orderbook`](https://taronfi.velikanghost.workers.dev/api/orderbook) · [`/api/scenarios`](https://taronfi.velikanghost.workers.dev/api/scenarios)
+**[Try the live site](https://taronfi.velikanghost.workers.dev)**. You don't need a wallet to look around.
 
-Two verified 2026 Stellar exploits — **YieldBlox** (`R-XLM-001`, `~$10M–$10.97M`) and **Ultra/Aquarius** (`R-XLM-013`, `~$119.6K`) — drove **`~$10.12M–$11.09M`** in losses. **`TaronGuard`** stops both failure classes atomically right before a borrow executes:
+*Test network only. No real money. Not audited. Built for Stellar Hacks: Full Orbit.*
+
+## The problem
+
+Crypto lending apps work like pawn shops: you hand over one token (the collateral) and borrow another. If the app is fooled about what your token is worth, you can walk off with far more than you left.
+
+That happened on Stellar in February 2026. Someone pushed the price of a barely traded token from about $1.06 to about $107, then borrowed roughly $10 million against it from a lending pool called YieldBlox ([BlockSec's report](https://blocksec.com/blog/yieldblox-dao-incident-on-stellar-oracle-misconfiguration-enabled-a-10m-drain)).
+
+## What TaronFi checks
+
+1. **Can we trust the token?** TaronFi tests that the token's code rejects invalid transfers. If the code changes later, loans stop until it's checked again.
+2. **Could you really sell it?** TaronFi compares the price with another source and checks that there are enough real buyers. If the price data is too old, loans wait.
+
+Lending apps add TaronFi to their loan process, so borrowers and depositors don't have to do anything extra.
+
+## What works today
+
+- The checks and a small demo lending app run on Stellar's test network. No real lending app uses TaronFi yet.
+- The home page has simulations of an attack and a loan. The safety check page shows live test network results. There, the demo loan is usually paused because its price data expires after five minutes and isn't refreshed automatically.
+- Our contract tests replay a 100× price jump like the YieldBlox one, and the loan is refused. We haven't run that case as a test network transaction.
+- The data on real buyers comes from three off-chain reporters, and at least two must report. We run all three for this demo, so you're trusting us for now.
+
+To check it yourself without a wallet or Rust, install Node.js 22.18 or newer and [pnpm](https://pnpm.io), then run:
+
+```bash
+pnpm install && pnpm run demo
+```
+
+---
+
+## Technical Overview
+
+`TaronGuard` is a Soroban contract that a lender calls inside its borrow function. If either gate fails, the whole transaction reverts. The gates target two verified 2026 Stellar incidents:
+
+| Incident | What failed | Reported size |
+| --- | --- | --- |
+| **YieldBlox** (`R-XLM-001`), a lending pool | A manipulated price in a nearly empty market | `~$10M–$10.97M` |
+| **Ultra/Aquarius** (`R-XLM-013`), an exchange | A token that reported success on negative transfers, combined with missing input checks in the exchange | `~$119.6K` |
 
 1. **Gate 1 — Negative-Transfer Parity & Live Upgrade Lock (`CAP-85`):** Runs 6 onchain probes (`transfer`, `transfer_from`, `approve` × `-1`, `i128::MIN`) against the token contract, persists forensic evidence (`Ok(att)`) even on failure (no rollback), and checks live `Address::executable()` immediately before borrow use so any 1-line WASM upgrade instantly reverts **`#4 WasmHashMismatch`**.
 2. **Gate 2 — Exit-Market Depth & Cross-Checks:** Combines live **Reflector CEX/DEX SEP-40** prices (`1e14`), optional secondary SEP-40 cross-oracle checks (`#20`), optional onchain Soroban pool reserves (`#7`), and **`k-of-n` (`2-of-3` demo) keeper snapshots** of classic Horizon `/order_book` `±2%` depth using **`MIN` bid depth**, **median spot**, and a **`15 s` future-skew guard** (`#9`).
 
-> **Scope Note:** **`R-XLM-012` (CometDEX `$717.5K`) is explicitly excluded (`~$10.12M–$11.09M` covers `R-XLM-001` + `R-XLM-013`)** because it is an AMM math bug outside TaronFi's two gates. Not a Blend fork, not an audit certificate.
+> **Scope Note:** The combined `~$10.12M–$11.09M` figure used in this repo covers `R-XLM-001` + `R-XLM-013`. **`R-XLM-012` (CometDEX `$717.5K`) is excluded** because it is an AMM math bug outside TaronFi's two gates. Not a Blend fork, not an audit certificate.
+
+**Live API:** [`/api/status`](https://taronfi.velikanghost.workers.dev/api/status) · [`/api/orderbook`](https://taronfi.velikanghost.workers.dev/api/orderbook) · [`/api/scenarios`](https://taronfi.velikanghost.workers.dev/api/scenarios)
 
 ---
 
@@ -87,12 +125,12 @@ Verified wall-clock runtime: **`~3.65 s`** (writes [`evidence/last_run.json`](ev
 ## Reproducible Build & Test Commands
 
 ```bash
-# 1. Rust unit & integration tests (11/11 passing)
-cargo test --workspace
-
-# 2. Deterministic WASM rebuilds + SHA-256 verification
+# 1. Deterministic WASM rebuilds + SHA-256 verification (run first: the Rust tests load these files)
 ./scripts/rebuild.sh
 (cd artifacts/wasm && shasum -a 256 -c SHA256SUMS.txt)
+
+# 2. Rust unit & integration tests (11/11 passing)
+cargo test --workspace
 
 # 3. Watcher CLI unit tests + live testnet demo
 pnpm --filter @taronfi/watcher-cli test && pnpm run demo
