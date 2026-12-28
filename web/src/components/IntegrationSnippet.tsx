@@ -44,7 +44,7 @@ export function IntegrationSnippet({ status }: { status: StatusResponse }) {
   }
 
   return (
-    <Panel id="integrate-snippet" kicker="For pool curators" title="Integrate in 3 lines of Rust">
+    <Panel id="integrate-snippet" title="Integrate in 3 lines of Rust">
       <p className="panel-lead">
         Put <code>TaronGuard</code> in front of your Soroban pool&apos;s transfer calls. A failed
         attestation, upgrade mismatch, stale snapshot or thin book aborts the whole borrow.

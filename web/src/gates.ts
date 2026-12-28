@@ -1,7 +1,7 @@
 import { fmtScaled, type OrderBookResponse, type StatusResponse } from "./api";
 
-/** $1,000 demo exit-liquidity floor, in 7-decimal quote units. */
-export const DEMO_DEPTH_FLOOR_QUOTE = 10_000_000_000n;
+/** The contract's $25,000 buyer minimum, in 7-decimal quote units. Used until live settings load. */
+export const DEFAULT_DEPTH_FLOOR_QUOTE = 250_000_000_000n;
 
 export type Tone = "pass" | "warn" | "fail" | "pending";
 
@@ -30,6 +30,12 @@ function parseQuote(raw: string | undefined): bigint {
   }
 }
 
+/** Buyer minimum the contract enforces for XLM. */
+export function depthFloor(status: StatusResponse | null): bigint {
+  const live = parseQuote(status?.assets.find((a) => a.key === "nativeXlm")?.minSdexDepthQuote);
+  return live > 0n ? live : DEFAULT_DEPTH_FLOOR_QUOTE;
+}
+
 function gate1State(status: StatusResponse | null): GateState {
   if (!status) return { tone: "pending", label: "SYNCING", detail: "Reading attestation…" };
   const usdc = status.assets.find((a) => a.key === "circleUsdc");
@@ -39,9 +45,9 @@ function gate1State(status: StatusResponse | null): GateState {
     : { tone: "fail", label: "FAIL", detail: "USDC SAC attestation not confirmed" };
 }
 
-function gate2State(orderbook: OrderBookResponse | null, depth: bigint, shown: string): GateState {
+function gate2State(orderbook: OrderBookResponse | null, depth: bigint, floor: bigint, shown: string): GateState {
   if (!orderbook) return { tone: "pending", label: "SYNCING", detail: "Reading Horizon order book…" };
-  const deep = depth >= DEMO_DEPTH_FLOOR_QUOTE;
+  const deep = depth >= floor;
   return {
     tone: deep ? "pass" : "warn",
     label: deep ? "DEEP" : "THIN",
@@ -72,7 +78,7 @@ export function deriveGates(
   const answer = borrow.tone === "pending" ? "CHECKING" : borrow.tone === "pass" ? "YES" : "NO";
   return {
     gate1: gate1State(status),
-    gate2: gate2State(orderbook, bidDepthQuote, bidDepthDisplay),
+    gate2: gate2State(orderbook, bidDepthQuote, depthFloor(status), bidDepthDisplay),
     borrow,
     verdict: { answer, tone: borrow.tone, detail: borrow.detail },
     bidDepthQuote,

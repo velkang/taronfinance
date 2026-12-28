@@ -1,5 +1,6 @@
 import type { OrderBookResponse, StatusResponse } from '../api'
 import { deriveGates, type Tone } from '../gates'
+import { floorInDollars } from '../priceTrust'
 import { Link } from '../router'
 import { CuratorReference } from './CuratorReference'
 import { Stamp } from './ui'
@@ -32,6 +33,7 @@ function buildRows(
   const yusdc = status?.assets.find((a) => a.key === 'yusdcFixture')
   const authCode = authFirst?.assertAttestedErrorCode ?? 14
   const spread = g.spreadBps
+  const floor = floorInDollars(status)
   return [
     {
       name: 'Circle Testnet USDC SAC',
@@ -56,11 +58,11 @@ function buildRows(
         spread !== null
           ? `Spread ${spread} bps (${(spread / 100).toFixed(2)}%) · Horizon /order_book`
           : 'Reading Horizon /order_book…',
-      metric: `$${g.bidDepthDisplay} / $1,000`,
+      metric: `$${g.bidDepthDisplay} / ${floor}`,
       note:
         g.gate2.tone === 'pass'
-          ? 'Meets the $1,000 demo exit-liquidity floor.'
-          : 'Thin liquidity — below the $1,000 demo floor.',
+          ? `Meets the contract's ${floor} minimum.`
+          : `Thin liquidity — below the contract's ${floor} minimum.`,
       tone: g.gate2.tone,
       stamp: g.gate2.label,
     },

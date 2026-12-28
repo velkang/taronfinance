@@ -59,7 +59,7 @@ export function Panel4SyntheticSpike({ status, scenarios }: Panel4Props) {
   ];
 
   return (
-    <Panel id="panel-4" index="04" kicker="Synthetic spike · Gate 2" title="YieldBlox 100× spike & stale keeper replay">
+    <Panel id="panel-4" title="YieldBlox 100× spike & stale keeper replay">
       <div className="honesty-bar tone-synthetic" data-testid="synthetic-badge">
         <span>{SYNTHETIC_BADGE}</span>
       </div>

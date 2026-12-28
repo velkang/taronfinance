@@ -23,9 +23,10 @@ export const NAV_ITEMS = [
 
 const DEVELOPER_PATHS: readonly string[] = ["/developers", "/safety", "/proofs"];
 
-/** Proof pages have no menu item of their own, so they highlight "For developers". */
+/** Pages without a menu item of their own highlight the closest one. */
 export function isNavActive(itemPath: string, currentPath: string): boolean {
   if (itemPath === "/developers") return DEVELOPER_PATHS.includes(currentPath);
+  if (itemPath === "/market-depth" && currentPath === "/mainnet") return true;
   return itemPath === currentPath;
 }
 

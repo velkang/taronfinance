@@ -10,7 +10,10 @@ import { SafetySummary } from "./components/SafetySummary";
 import { TopBar } from "./components/TopBar";
 import { Stamp } from "./components/ui";
 import { mockBook, mockStatus } from "./testFixtures";
+import { renderPage } from "./pages";
 import type { DepthSnapshotView } from "./api";
+import type { LiveData } from "./useLiveData";
+import type { WalletState } from "./useWallet";
 
 const TESTNET = "Test SDF Network ; September 2015";
 const MAINNET = "Public Global Stellar Network ; September 2015";
@@ -128,5 +131,17 @@ describe("Stamp", () => {
     expect(html).toContain("stamp-synthetic");
     expect(html).toContain("stamp-wrap");
     expect(html).toContain('data-testid="x"');
+  });
+});
+
+describe("Page headings", () => {
+  it("have no path label, tag or small label around the title", () => {
+    const live = { status: mockStatus, orderbook: mockBook, scenarios: null, loading: false, error: null } as unknown as LiveData;
+    for (const path of ["/safety", "/proofs", "/market-depth", "/mainnet", "/integrate", "/developers", "/nope"]) {
+      const html = renderToStaticMarkup(<>{renderPage(path, { live, wallet: { address: null, networkCheck: null } as unknown as WalletState })}</>);
+      expect(html).toContain('class="page-title"');
+      expect(html).not.toMatch(/TARONFI \/|class="kicker"|TESTNET ONLY/);
+      expect(html).not.toMatch(/<\/h1><span class="stamp/);
+    }
   });
 });

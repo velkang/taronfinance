@@ -33,6 +33,8 @@
 .live-field .verdict-sentence { align-self: end; }
 .live-detail { font-size: 1.05rem; align-self: start; max-width: 52ch; }
 .live-actions { margin-top: 16px; }
+.sim-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.sim-story { margin: 0; padding: 20px 22px; background: var(--fog); font-size: 1.15rem; }
 .audience { display: grid; justify-items: start; }
 .audience .section-label { margin-bottom: 16px; }
 .audience-copy { font-size: 1.25rem; max-width: 56ch; margin-bottom: 24px; }
@@ -46,6 +48,9 @@
   }
   .attack-field { grid-template-columns: 1fr; align-content: start; gap: 24px; min-height: 380px; padding: 28px 22px; }
   .attack-actions .btn { flex: 1; }
+  .sim-options { grid-template-columns: 1fr 1fr; }
+  .sim-options .attack-tab:first-child { grid-column: span 2; }
+  .sim-story { min-height: 92px; }
   .live-field { gap: 14px; }
   .live-field .verdict-word { line-height: 1; }
 }

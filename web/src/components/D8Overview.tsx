@@ -1,9 +1,11 @@
 import type { OrderBookResponse, StatusResponse } from "../api";
 import { deriveGates, type Tone } from "../gates";
+import { floorInDollars } from "../priceTrust";
 import { Link } from "../router";
-import { OFFCHAIN_BADGE } from "./Panel3LiveDepth";
 import { SYNTHETIC_BADGE } from "./Panel4SyntheticSpike";
 import { Stamp } from "./ui";
+
+const OFFCHAIN_BADGE = "Off-chain keeper snapshot (not trustless SDEX read)";
 
 interface D8OverviewProps {
   status: StatusResponse | null;
@@ -34,7 +36,7 @@ function buildCards(status: StatusResponse | null, orderbook: OrderBookResponse 
     },
     {
       n: "03", title: "Live depth", to: "/market-depth", value: `$${g.bidDepthDisplay} · ${g.spreadBps ?? "—"} bps`, tone: g.gate2.tone, stamp: g.gate2.label,
-      line: "XLM/USDC ±2% Horizon order book vs $1,000 floor", honesty: { text: OFFCHAIN_BADGE, tone: "warn" },
+      line: `XLM/USDC ±2% Horizon order book vs ${floorInDollars(status)} floor`, honesty: { text: OFFCHAIN_BADGE, tone: "warn" },
     },
     {
       n: "04", title: "Synthetic spike", to: "/proofs", value: "100× spike → #10/#11 · stale → #9", tone: g.borrow.tone, stamp: g.borrow.label,

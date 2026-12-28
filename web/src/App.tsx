@@ -43,7 +43,7 @@ export function App() {
         {renderPage(path, { live, wallet })}
       </main>
 
-      <FooterCaveats status={live.status} technical={path !== "/"} />
+      <FooterCaveats status={live.status} />
     </>
   );
 }

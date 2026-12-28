@@ -138,7 +138,6 @@ dl, dd { margin: 0; }
 .footer a:hover { background: var(--paper); color: var(--ink); }
 .footer code { background: #222; color: var(--paper); }
 .footer-caveats { display: grid; gap: 14px; max-width: 90ch; margin-bottom: 56px; font-size: 15px; }
-.footer-caveats strong { color: var(--paper); }
 .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 32px; }
 .footer-grid .brand { color: var(--paper); margin-bottom: 12px; }
 .footer-grid .brand-mark { background: var(--paper); color: var(--ink); }

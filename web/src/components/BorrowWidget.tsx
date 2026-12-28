@@ -75,7 +75,7 @@ export function BorrowWidget({ status, walletAddress, networkCheck }: BorrowWidg
 
   return (
     <div className="split">
-      <Panel id="workbench" kicker="TESTNET ONLY" title="Would this loan go through?">
+      <Panel id="workbench" title="Would this loan go through?">
         <p className="panel-lead">
           Choose what you'd hand over and how much you'd borrow, then check it. To take out the test
           loan for real on the test network, connect a wallet first. It

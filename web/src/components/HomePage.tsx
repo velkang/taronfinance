@@ -1,7 +1,6 @@
-import { loanStatus } from "../loanStatus";
 import { Link } from "../router";
-import type { LiveData } from "../useLiveData";
 import { AttackDemo } from "./AttackDemo";
+import { LoanSimulator } from "./LoanSimulator";
 
 const CHECKS = [
   {
@@ -57,26 +56,6 @@ function TwoChecks() {
   );
 }
 
-function LiveStatus({ live }: { live: LiveData }) {
-  const s = loanStatus(live.status, live.error);
-  return (
-    <section id="live-status" aria-labelledby="live-title">
-      <div className="section-label">
-        <h2 id="live-title">Would our demo loan go through right now?</h2>
-      </div>
-      <div className={`verdict-field live-field tone-${s.tone}`} aria-live="polite">
-        <span className="verdict-word">{s.word}</span>
-        <span className="verdict-sentence">{s.sentence}</span>
-        <span className="live-detail">{s.detail}</span>
-      </div>
-      <div className="intro-actions live-actions">
-        <Link to="/integrate" className="btn btn-primary">Try it yourself</Link>
-        <Link to="/safety">See the full results</Link>
-      </div>
-    </section>
-  );
-}
-
 function Audience() {
   return (
     <section className="audience" aria-labelledby="audience-title">
@@ -92,13 +71,13 @@ function Audience() {
   );
 }
 
-export function HomePage({ live }: { live: LiveData }) {
+export function HomePage() {
   return (
     <>
       <Hero />
       <AttackDemo />
       <TwoChecks />
-      <LiveStatus live={live} />
+      <LoanSimulator />
       <Audience />
     </>
   );

@@ -3,8 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AttackDemo, ATTACK_STEPS } from "./components/AttackDemo";
 import { D8Overview } from "./components/D8Overview";
 import { FooterCaveats } from "./components/FooterCaveats";
+import { LOAN_SCENARIOS, LoanSimulator } from "./components/LoanSimulator";
 import { NAV_ITEMS, isNavActive } from "./components/TopBar";
-import { loanStatus } from "./loanStatus";
+import { loanResult } from "./loanStatus";
 import { renderPage } from "./pages";
 import { splitTarget } from "./router";
 import { mockBook, mockStatus } from "./testFixtures";
@@ -29,32 +30,20 @@ function live(partial: Partial<LiveData> = {}): LiveData {
 const wallet = { address: null, networkCheck: null } as unknown as WalletState;
 const page = (path: string, data = live()) => renderToStaticMarkup(<>{renderPage(path, { live: data, wallet })}</>);
 
-describe("loanStatus", () => {
+describe("loanResult", () => {
   it("answers Yes when every check passed", () => {
-    expect(loanStatus(withDemoLoan({ checkBorrowOk: true }))).toMatchObject({ word: "Yes", tone: "pass" });
+    expect(loanResult(null)).toMatchObject({ word: "Yes", tone: "pass" });
   });
 
   it("treats missing or old price data as waiting, never as a failed check", () => {
-    for (const code of [6, 8, 9, 18]) {
-      const s = loanStatus(withDemoLoan({ checkBorrowOk: false, checkBorrowErrorCode: code }));
-      expect(s).toMatchObject({ word: "Not yet", tone: "warn" });
-    }
+    for (const code of [6, 8, 9, 18]) expect(loanResult(code)).toMatchObject({ word: "Not yet", tone: "warn" });
   });
 
   it("answers No with a plain reason for real failures", () => {
-    const thin = loanStatus(withDemoLoan({ checkBorrowOk: false, checkBorrowErrorCode: 10 }));
-    expect(thin).toMatchObject({ word: "No", tone: "fail" });
-    expect(thin.detail).toMatch(/not enough real buyers/i);
-    const changed = loanStatus(withDemoLoan({ checkBorrowOk: false, checkBorrowErrorCode: 4 }));
-    expect(changed.detail).toMatch(/code has changed/i);
-    const unmapped = loanStatus(withDemoLoan({ checkBorrowOk: false, checkBorrowErrorCode: 12 }));
-    expect(unmapped.detail).toContain("code 12");
-  });
-
-  it("does not claim a verdict without an answer from the network", () => {
-    expect(loanStatus(null).word).toBe("Checking");
-    expect(loanStatus(null, "HTTP 500").word).toBe("Offline");
-    expect(loanStatus(withDemoLoan({ checkBorrowOk: false })).word).toBe("Offline");
+    expect(loanResult(10)).toMatchObject({ word: "No", tone: "fail" });
+    expect(loanResult(10).detail).toMatch(/not enough real buyers/i);
+    expect(loanResult(4).detail).toMatch(/code has changed/i);
+    expect(loanResult(12).detail).toContain("code 12");
   });
 });
 
@@ -63,7 +52,7 @@ describe("Home page", () => {
     const html = page("/", live({ status: withDemoLoan({ checkBorrowOk: false, checkBorrowErrorCode: 9 }) }));
     for (const t of [
       "Fake prices shouldn&#x27;t unlock real loans.", "pawn shops", "See an attack get stopped", "No real money",
-      "Can we trust the token?", "Could you really sell it?", "Waiting for fresh prices.", "For developers",
+      "Can we trust the token?", "Could you really sell it?", "For developers",
     ]) expect(html).toContain(t);
     expect(html).not.toMatch(/#\d+|atomic|Soroban|SEP-40|collateral|bytecode|quorum|R-XLM|bps/i);
   });
@@ -75,6 +64,35 @@ describe("Home page", () => {
     const last = renderToStaticMarkup(<AttackDemo initialStep={ATTACK_STEPS.length - 1} />);
     expect(last).toContain("loan is refused");
     expect(last).toContain("Start again");
+  });
+});
+
+describe("Loan simulator", () => {
+  const show = (index: number) => renderToStaticMarkup(<LoanSimulator initial={index} />);
+
+  it("replaces the live answer on Home and starts with a loan that goes through", () => {
+    const html = page("/", live({ status: withDemoLoan({ checkBorrowOk: false, checkBorrowErrorCode: 9 }) }));
+    expect(html).toContain("The loan would go through.");
+    expect(html).not.toContain("Not yet");
+  });
+
+  it("always says it is a simulation and links the live result", () => {
+    LOAN_SCENARIOS.forEach((_, i) => {
+      expect(show(i)).toContain("This is a simulation");
+      expect(show(i)).toContain('href="/safety"');
+    });
+  });
+
+  it("gives the same answer the real check gives for each case", () => {
+    const words = LOAN_SCENARIOS.map((s) => [s.name, s.code, s.code === null ? "Yes" : s.code === 9 ? "Not yet" : "No"]);
+    expect(words).toEqual([
+      ["Healthy token", null, "Yes"],
+      ["Fake price", 11, "No"],
+      ["Too few buyers", 10, "No"],
+      ["Changed code", 4, "No"],
+      ["Old prices", 9, "Not yet"],
+    ]);
+    words.forEach(([, , word], i) => expect(show(i)).toContain(`>${word}<`));
   });
 });
 
@@ -92,11 +110,20 @@ describe("Technical detail stays available", () => {
     expect(html).toContain("contract tests");
   });
 
-  it("shows the plain footer on Home and the exact caveats elsewhere", () => {
-    const home = renderToStaticMarkup(<FooterCaveats status={mockStatus} technical={false} />);
-    expect(home).toContain("been audited");
-    expect(home).not.toContain("address.rs");
-    expect(renderToStaticMarkup(<FooterCaveats status={mockStatus} />)).toContain("address.rs:334-354");
+  it("keeps the footer plain and puts the exact caveats on the developer page", () => {
+    const footer = renderToStaticMarkup(<FooterCaveats status={mockStatus} />);
+    expect(footer).toContain("been audited");
+    expect(footer).toContain("we run the price reporters ourselves");
+    expect(footer).not.toMatch(/address\.rs|R-XLM|cron|awaiting_secret/i);
+    const developers = page("/developers");
+    for (const t of ["Known limits", "address.rs:334-354", "R-XLM-012", "Not an audit certificate"]) {
+      expect(developers).toContain(t);
+    }
+  });
+
+  it("shows scenario numbers only where all four are listed together", () => {
+    for (const path of ["/safety", "/proofs", "/market-depth"]) expect(page(path)).not.toContain("panel-index");
+    expect(page("/developers")).toContain("panel-index");
   });
 });
 

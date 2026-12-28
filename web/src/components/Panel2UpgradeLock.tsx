@@ -65,10 +65,7 @@ export function Panel2UpgradeLock({ status, scenarios }: Panel2Props) {
   return (
     <Panel
       id="panel-2"
-      index="02"
-      kicker="Upgrade lock · Gate 1"
       title="Upgrade lockout & auth-order trap"
-      aside={<Stamp tone="info">R-XLM-013 class</Stamp>}
     >
       <p className="panel-lead">
         Every step ran live on Stellar Testnet. Failed probes persist onchain, a one-line upgrade

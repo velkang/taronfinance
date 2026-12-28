@@ -1,8 +1,7 @@
-import type { StatusResponse } from "./api";
 import type { Tone } from "./gates";
 
-export interface LoanStatus {
-  word: "Yes" | "No" | "Not yet" | "Checking" | "Offline";
+export interface LoanResult {
+  word: "Yes" | "No" | "Not yet";
   tone: Tone;
   sentence: string;
   detail: string;
@@ -29,13 +28,6 @@ const PLAIN_REASONS: Readonly<Record<number, string>> = {
   21: "The token's code doesn't handle invalid transfers the way we expect.",
 };
 
-const OFFLINE: LoanStatus = {
-  word: "Offline",
-  tone: "pending",
-  sentence: "We can't get an answer right now.",
-  detail: "The test network didn't respond. Please try again shortly.",
-};
-
 export function isWaitingCode(code: number): boolean {
   return WAITING_CODES.has(code);
 }
@@ -47,19 +39,11 @@ export function plainReason(code: number): string {
   return PLAIN_REASONS[code] ?? `One of the safety checks didn't pass (code ${code}).`;
 }
 
-/** Answers "would our demo loan go through right now?" without blaming the token for old data. */
-export function loanStatus(status: StatusResponse | null, error: string | null = null): LoanStatus {
-  if (!status) {
-    return error
-      ? OFFLINE
-      : { word: "Checking", tone: "pending", sentence: "Asking the test network…", detail: "This takes a few seconds." };
-  }
-  const demo = status.assets.find((a) => a.key === "yusdcFixture");
-  if (demo?.checkBorrowOk) {
+/** The plain answer for a TaronError code, or for an approved loan when the code is null. */
+export function loanResult(code: number | null): LoanResult {
+  if (code === null) {
     return { word: "Yes", tone: "pass", sentence: "The loan would go through.", detail: "Every check passed." };
   }
-  const code = demo?.checkBorrowErrorCode;
-  if (code === undefined) return OFFLINE;
   if (isWaitingCode(code)) {
     return { word: "Not yet", tone: "warn", sentence: "Waiting for fresh prices.", detail: plainReason(code) };
   }

@@ -138,6 +138,33 @@ export async function fetchScenarios(): Promise<ScenariosResponse> {
   return (await res.json()) as ScenariosResponse;
 }
 
+export type MainnetVerdict = "yes" | "partial" | "no" | "unavailable";
+export type MainnetReason =
+  | "ok" | "same_source" | "token_unsafe" | "no_buyers" | "thin" | "price_mismatch"
+  | "token_unknown" | "book_missing" | "price_missing";
+
+export interface MainnetTokenView {
+  code: string;
+  verdict: MainnetVerdict;
+  reason: MainnetReason;
+  /** 7 decimals. Null when it couldn't be read. */
+  buyersQuote: string | null;
+  marketPrice1e14: string | null;
+}
+
+export interface MainnetResponse {
+  network: "mainnet";
+  preview: true;
+  checkedAt: string;
+  tokens: MainnetTokenView[];
+}
+
+export async function fetchMainnet(): Promise<MainnetResponse> {
+  const res = await fetch("/api/mainnet");
+  if (!res.ok) throw new Error(`/api/mainnet returned HTTP ${res.status}`);
+  return (await res.json()) as MainnetResponse;
+}
+
 export function fmtScaled(raw: string | undefined, decimals: number, maxFrac = 6): string {
   if (!raw) return "—";
   try {
@@ -152,6 +179,11 @@ export function fmtScaled(raw: string | undefined, decimals: number, maxFrac = 6
   } catch {
     return raw;
   }
+}
+
+/** Whole dollars from a 7-decimal amount, rounded down so buyers are never overstated. */
+export function wholeDollars(raw: string): string {
+  return `$${fmtScaled(raw, 7, 0).replace(/\.$/, "")}`;
 }
 
 export function shortAddr(addr: string, head = 6, tail = 4): string {

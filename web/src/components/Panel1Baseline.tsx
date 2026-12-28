@@ -26,8 +26,6 @@ export function Panel1Baseline({ status, scenarios, expanded = true }: Panel1Pro
   return (
     <Panel
       id="panel-1"
-      index="01"
-      kicker="Baseline · Gate 1"
       title="Circle Testnet USDC SAC — 6-probe baseline"
       aside={<Stamp tone={att?.passed ? "pass" : "fail"}>{att?.passed ? "6/6 #8 PASS" : "FAILED"}</Stamp>}
     >

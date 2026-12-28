@@ -5,6 +5,7 @@ export const APP_ROUTES = [
   { path: "/safety", label: "Safety Check", title: "Safety Check — Taron Finance" },
   { path: "/proofs", label: "Onchain Proofs", title: "Onchain Proofs — Taron Finance" },
   { path: "/market-depth", label: "Live prices", title: "Live prices — Taron Finance" },
+  { path: "/mainnet", label: "Real network", title: "Real network preview — Taron Finance" },
   { path: "/integrate", label: "Try it", title: "Try a test loan — Taron Finance" },
   { path: "/developers", label: "For developers", title: "For developers — Taron Finance" },
 ] as const;

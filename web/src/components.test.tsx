@@ -2,9 +2,8 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SafetySummary } from "./components/SafetySummary";
 import { Panel1Baseline } from "./components/Panel1Baseline";
-import { Panel3LiveDepth } from "./components/Panel3LiveDepth";
 import { Panel4SyntheticSpike } from "./components/Panel4SyntheticSpike";
-import { FooterCaveats } from "./components/FooterCaveats";
+import { KnownLimits } from "./components/KnownLimits";
 import { NetworkGuardBanner } from "./components/NetworkGuardBanner";
 import { mockBook, mockStatus } from "./testFixtures";
 
@@ -24,21 +23,20 @@ describe("Dashboard honesty badges & caveats (AC-13, AC-14)", () => {
     expect(html).toContain("952 bps");
   });
 
-  it("renders verbatim address.rs:334-354 caveat in Panel 1 and Footer", () => {
+  it("renders verbatim address.rs:334-354 caveat in Panel 1 and the known limits", () => {
     const p1 = renderToStaticMarkup(<Panel1Baseline status={mockStatus} scenarios={null} />);
-    const ft = renderToStaticMarkup(<FooterCaveats status={mockStatus} />);
+    const limits = renderToStaticMarkup(<KnownLimits />);
     expect(p1).toContain("address.rs:334-354");
     expect(p1).toContain("StellarAsset");
-    expect(ft).toContain("does NOT guarantee prior storage written before an upgrade");
-    expect(ft).toContain("Single-org demo keepers in P0");
+    expect(limits).toContain("address.rs:334-354");
+    expect(limits).toContain("does NOT guarantee prior storage written before an upgrade");
+    expect(limits).toContain("Single-org demo keepers in P0");
   });
 
-  it("renders required off-chain & synthetic replay badges in Panels 3 and 4", () => {
-    const p3 = renderToStaticMarkup(<Panel3LiveDepth status={mockStatus} orderbook={mockBook} />);
+  it("renders the required synthetic replay badge in Panel 4", () => {
     const p4 = renderToStaticMarkup(
       <Panel4SyntheticSpike status={mockStatus} scenarios={null} />,
     );
-    expect(p3).toContain("Off-chain keeper snapshot (not trustless SDEX read)");
     expect(p4).toContain("SYNTHETIC REPLAY of R-XLM-001 (USTRY/USDC) scaled to testnet");
     expect(p4).toContain("Single-org demo keepers in P0");
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deriveGates, DEMO_DEPTH_FLOOR_QUOTE } from "./gates";
+import { deriveGates, DEFAULT_DEPTH_FLOOR_QUOTE } from "./gates";
 import type { AssetStatusView, OrderBookResponse, StatusResponse } from "./api";
 
 function asset(partial: Partial<AssetStatusView> & { key: string }): AssetStatusView {
@@ -52,10 +52,10 @@ describe("deriveGates", () => {
     expect(deriveGates(status([failed]), book("0")).gate1.tone).toBe("fail");
   });
 
-  it("marks Gate 2 THIN below the $1,000 demo floor and DEEP at or above it", () => {
+  it("marks Gate 2 THIN below the $25,000 buyer limit and DEEP at or above it", () => {
     expect(deriveGates(status([]), book("0")).gate2.label).toBe("THIN");
     expect(deriveGates(status([]), book("0")).gate2.tone).toBe("warn");
-    const deep = deriveGates(status([]), book(DEMO_DEPTH_FLOOR_QUOTE.toString()));
+    const deep = deriveGates(status([]), book(DEFAULT_DEPTH_FLOOR_QUOTE.toString()));
     expect(deep.gate2.label).toBe("DEEP");
     expect(deep.gate2.tone).toBe("pass");
   });

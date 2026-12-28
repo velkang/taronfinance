@@ -6,13 +6,14 @@ import { BorrowWidget } from './components/BorrowWidget'
 import { D8Overview } from './components/D8Overview'
 import { HomePage } from './components/HomePage'
 import { HowItWorks } from './components/HowItWorks'
+import { MainnetPage } from './components/MainnetPreview'
+import { KnownLimits } from './components/KnownLimits'
+import { LivePrices } from './components/LivePrices'
 import { PageHeader } from './components/PageHeader'
 import { Panel1Baseline } from './components/Panel1Baseline'
 import { Panel2UpgradeLock } from './components/Panel2UpgradeLock'
-import { Panel3LiveDepth } from './components/Panel3LiveDepth'
 import { Panel4SyntheticSpike } from './components/Panel4SyntheticSpike'
 import { SafetySummary } from './components/SafetySummary'
-import { Stamp } from './components/ui'
 
 interface PageProps {
   live: LiveData
@@ -74,10 +75,8 @@ function SafetyPage({ live }: PageProps) {
   return (
     <>
       <PageHeader
-        crumb="SAFETY"
         title="Safety check"
         lead="Live pre-deposit verdicts from Stellar Testnet RPC and Horizon. No wallet required."
-        badge={<Stamp tone="pass">Gate 1 + Gate 2 live</Stamp>}
       />
       <SummaryBlock live={live} viewMode={viewMode} setViewMode={setViewMode} />
       <WithStatus live={live}>
@@ -97,10 +96,8 @@ function ProofsPage({ live }: PageProps) {
   return (
     <>
       <PageHeader
-        crumb="PROOFS"
         title="Onchain proofs"
         lead="Recorded testnet transactions link to stellar.expert: negative-transfer lockouts, auth-order traps and a healthy keeper quorum. The price-spike replay comes from contract tests, not a testnet transaction."
-        badge={<Stamp tone="info">stellar.expert links</Stamp>}
       />
       <WithStatus live={live}>
         {(s) => (
@@ -118,13 +115,11 @@ function DepthPage({ live }: PageProps) {
   return (
     <>
       <PageHeader
-        crumb="LIVE PRICES"
         title="Live prices"
-        lead="The live prices and buyers on Stellar's test network. A price only counts if enough people are really buying near it."
-        badge={<Stamp tone="warn">Off-chain keeper input</Stamp>}
+        lead="A price only means something if people are really buying at it. Here's XLM, Stellar's own coin, on the test network right now."
       />
       <WithStatus live={live}>
-        {(s) => <Panel3LiveDepth status={s} orderbook={live.orderbook} />}
+        {(s) => <LivePrices status={s} orderbook={live.orderbook} />}
       </WithStatus>
     </>
   )
@@ -134,10 +129,8 @@ function IntegratePage({ live, wallet }: PageProps) {
   return (
     <>
       <PageHeader
-        crumb="TRY IT"
         title="Try a test loan"
         lead="Pick a token and see whether TaronFi would allow the loan. It's free, uses no real money, and you don't need a wallet."
-        badge={<Stamp tone="warn">TESTNET ONLY</Stamp>}
       />
       <WithStatus live={live}>
         {(s) => (
@@ -156,10 +149,8 @@ function DevelopersPage({ live }: PageProps) {
   return (
     <>
       <PageHeader
-        crumb="DEVELOPERS"
         title="For developers"
         lead="TaronGuard is an atomic Soroban guard for Stellar lending pools. Contracts, error codes, proofs and integration code are all here."
-        badge={<Stamp tone="warn">TESTNET ONLY</Stamp>}
       />
       <div className="intro-actions">
         <Link to="/safety" className="btn btn-primary">
@@ -182,6 +173,7 @@ function DevelopersPage({ live }: PageProps) {
       </div>
       <D8Overview status={live.status} orderbook={live.orderbook} />
       <HowItWorks />
+      <KnownLimits />
     </>
   )
 }
@@ -190,7 +182,6 @@ function NotFound({ path }: { path: string }) {
   return (
     <div className="not-found">
       <PageHeader
-        crumb="404"
         title="Page not found"
         lead={
           <>
@@ -210,6 +201,7 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   '/safety': SafetyPage,
   '/proofs': ProofsPage,
   '/market-depth': DepthPage,
+  '/mainnet': MainnetPage,
   '/integrate': IntegratePage,
   '/developers': DevelopersPage,
 }

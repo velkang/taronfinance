@@ -48,27 +48,19 @@ export function contractUrl(id: string): string {
 }
 
 interface PanelProps {
-  index?: string;
   title: string;
-  kicker?: string;
   aside?: ReactNode;
   id?: string;
   children: ReactNode;
 }
 
-/** Numbered instrument card: the frame every D8 panel and console section uses. */
-export function Panel({ index, title, kicker, aside, id, children }: PanelProps) {
+/** Instrument card: the frame every D8 panel and console section uses. */
+export function Panel({ title, aside, id, children }: PanelProps) {
   const headingId = id ? `${id}-title` : undefined;
   return (
     <section className="panel" id={id} aria-labelledby={headingId}>
       <header className="panel-head">
-        <div className="panel-heading">
-          {index && <span className="panel-index">{index}</span>}
-          <div>
-            {kicker && <div className="kicker">{kicker}</div>}
-            <h2 className="panel-title" id={headingId}>{title}</h2>
-          </div>
-        </div>
+        <h2 className="panel-title" id={headingId}>{title}</h2>
         {aside && <div className="panel-aside">{aside}</div>}
       </header>
       <div className="panel-body">{children}</div>
