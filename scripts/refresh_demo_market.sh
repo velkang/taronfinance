@@ -7,6 +7,8 @@ set -euo pipefail
 # simulates check_borrow to confirm approval. The depth values are demo inputs, not
 # real order-book data. When they expire, the market returns to #9 SdexSnapshotStale.
 #
+# The live cron now does this every 2 minutes, so this is only a backup.
+#
 # Usage: scripts/refresh_demo_market.sh
 # Needs: stellar CLI with local identities taron-k1, taron-k2 and taron-borrower.
 
@@ -67,15 +69,15 @@ ledger_close_time() {
 
 # The live Worker cron signs with the same two keepers at the top of a minute, every
 # 2 minutes. Sending at that moment clashes on the account sequence number, so only
-# start between :10 and :40.
+# start between :30 and :50.
 avoid_cron_tick() {
   local second
   second=$((10#$(date +%S)))
-  if ((second < 10)); then
-    sleep $((10 - second))
-  elif ((second > 40)); then
-    echo "    waiting $((70 - second))s to avoid the live keeper job"
-    sleep $((70 - second))
+  if ((second < 30)); then
+    sleep $((30 - second))
+  elif ((second > 50)); then
+    echo "    waiting $((90 - second))s to avoid the live keeper job"
+    sleep $((90 - second))
   fi
 }
 
