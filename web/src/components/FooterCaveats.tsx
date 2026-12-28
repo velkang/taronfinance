@@ -2,6 +2,7 @@ import type { StatusResponse } from "../api";
 import { Link } from "../router";
 import { NAV_ITEMS } from "./TopBar";
 import { contractUrl, ExtLink } from "./ui";
+import { LogoMark } from "./LogoMark";
 
 interface FooterCaveatsProps {
   status: StatusResponse | null;
@@ -20,7 +21,7 @@ export function FooterCaveats({ status }: FooterCaveatsProps) {
 
         <div className="footer-grid">
           <div>
-            <div className="brand"><span className="brand-mark" aria-hidden="true">T</span><span className="brand-name">Taron Finance</span></div>
+            <div className="brand"><LogoMark /><span className="brand-name">Taron Finance</span></div>
             <p className="muted small">Safety checks for crypto loans. Stellar Hacks: Full Orbit — <strong>TESTNET ONLY</strong>.</p>
           </div>
           <nav aria-label="Footer">

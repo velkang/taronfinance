@@ -3,6 +3,7 @@ import { shortAddr } from "../api";
 import { isDeveloperPath } from "../developerTabs";
 import { Link } from "../router";
 import { IconX } from "./Icons";
+import { LogoMark } from "./LogoMark";
 
 interface TopBarProps {
   currentPath: string;
@@ -75,7 +76,7 @@ export function TopBar(props: TopBarProps) {
     <header className="topbar">
       <div className="shell topbar-inner">
         <Link to="/" className="brand" onClick={close}>
-          <span className="brand-mark" aria-hidden="true">T</span>
+          <LogoMark />
           <span className="brand-name">TaronFi</span>
           <span className="brand-sub">Taron Finance</span>
         </Link>

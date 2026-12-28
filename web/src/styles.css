@@ -92,7 +92,7 @@ dl, dd { margin: 0; }
 
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; flex-shrink: 0; }
 .brand:hover { background: none; color: var(--ink); }
-.brand-mark { width: 28px; height: 28px; display: grid; place-items: center; background: var(--ink); color: var(--paper); font: 800 15px/1 var(--font-ui); }
+.brand-mark { width: 28px; height: 28px; flex-shrink: 0; }
 .brand-name { font-weight: 800; letter-spacing: -0.04em; font-size: 20px; }
 .brand-sub { display: none; }
 
@@ -140,7 +140,6 @@ dl, dd { margin: 0; }
 .footer-caveats { display: grid; gap: 14px; max-width: 90ch; margin-bottom: 56px; font-size: 15px; }
 .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 32px; }
 .footer-grid .brand { color: var(--paper); margin-bottom: 12px; }
-.footer-grid .brand-mark { background: var(--paper); color: var(--ink); }
 .footer-grid ul { display: grid; gap: 8px; }
 .footer-h { font: 800 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--paper); margin-bottom: 14px; }
 .footer-base { display: flex; justify-content: space-between; gap: 12px; margin-top: 48px; padding-top: 18px; border-top: 1px solid #2a2a2a; }
