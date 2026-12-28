@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Deterministic rebuild & checksum verification for all 7 Taron Finance P0 WASMs.
+# Deterministic rebuild & checksum verification for all 8 Taron Finance P0 WASMs.
 # Requires: stellar-cli 30.1.0, rustc 1.98.0, wasm32v1-none target.
 
 echo "==> Verifying toolchain"
@@ -34,11 +34,14 @@ cp target/wasm32v1-none/release/taron_guard.wasm artifacts/wasm/taron_guard.wasm
 stellar contract build --package demo-lender
 cp target/wasm32v1-none/release/demo_lender.wasm artifacts/wasm/demo_lender.wasm
 
+stellar contract build --package test-faucet
+cp target/wasm32v1-none/release/test_faucet.wasm artifacts/wasm/test_faucet.wasm
+
 (
   cd artifacts/wasm
   shasum -a 256 yusdc_bad.wasm yusdc_patched.wasm yusdc_patched_v2.wasm \
-    auth_first_fixture.wasm mock_pool.wasm taron_guard.wasm demo_lender.wasm > SHA256SUMS.txt
+    auth_first_fixture.wasm mock_pool.wasm taron_guard.wasm demo_lender.wasm test_faucet.wasm > SHA256SUMS.txt
 )
 
-echo "==> Built & hashed all 7 P0 WASMs:"
+echo "==> Built & hashed all 8 WASMs:"
 cat artifacts/wasm/SHA256SUMS.txt

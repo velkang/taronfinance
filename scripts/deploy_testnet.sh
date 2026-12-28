@@ -107,6 +107,11 @@ stellar contract invoke --network "$NETWORK" --source "$ADMIN" --id "$LENDER_ID"
 stellar contract invoke --network "$NETWORK" --source "$ADMIN" --id "$LENDER_ID" -- \
   fund_liquidity --from "$ADMIN_ADDR" --amount 5000000000
 
+echo "==> Test token faucet: 100 yUSDC per address per day, stocked with 100,000"
+FAUCET_ID="$(stellar contract deploy --network "$NETWORK" --source "$ADMIN" --wasm artifacts/wasm/test_faucet.wasm -- \
+  --token "$YUSDC_ID" --amount 1000000000 --cooldown_s 86400)"
+stellar contract invoke --network "$NETWORK" --source "$ADMIN" --id "$YUSDC_ID" -- mint --to "$FAUCET_ID" --amount 1000000000000
+
 echo "==> Scenario 3: Native XLM SAC 6-probe baseline"
 stellar contract invoke --network "$NETWORK" --source "$ADMIN" --id "$GUARD_ID" -- \
   probe_and_attest --token "$XLM_SAC" --test_from "$ADMIN_ADDR" --test_to "$BORROWER_ADDR"
@@ -140,7 +145,8 @@ cat <<EOF | tee deployments/testnet.json
     "mockPool": "$POOL_ID",
     "circleUsdcSac": "$CIRCLE_USDC_SAC",
     "nativeXlmSac": "$XLM_SAC",
-    "reflectorCexDex": "$REFLECTOR_CEX_DEX"
+    "reflectorCexDex": "$REFLECTOR_CEX_DEX",
+    "testFaucet": "$FAUCET_ID"
   },
   "wasmHashes": {
     "yusdcBad": "$HASH_BAD",

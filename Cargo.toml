@@ -7,6 +7,7 @@ members = [
     "contracts/taron_proto",
     "contracts/taron_guard",
     "contracts/demo_lender",
+    "contracts/test_faucet",
 ]
 
 [workspace.package]
